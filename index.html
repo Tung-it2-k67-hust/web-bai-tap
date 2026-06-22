@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Trắc nghiệm Hệ nhúng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #0F172A;
+            --card-bg: #1E293B;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin: 2rem auto;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #818CF8, #C084FC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #4F46E5, #818CF8);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        
+        .footer {
+            margin-top: 4rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hệ thống Ôn tập Hệ nhúng</h1>
+            <p class="subtitle">Chọn một chương để bắt đầu làm bài trắc nghiệm</p>
+        </header>
+
+        <div class="grid">
+            <a href="trac_nghiem.html" class="card">
+                <span class="card-icon">🚀</span>
+                <h2 class="card-title">Chương 1</h2>
+                <p class="card-desc">Tổng quan Hệ nhúng</p>
+            </a>
+            
+            <a href="trac_nghiem_chap2.html" class="card">
+                <span class="card-icon">⚙️</span>
+                <h2 class="card-title">Chương 2</h2>
+                <p class="card-desc">Vi điều khiển & Phần cứng</p>
+            </a>
+
+            <a href="trac_nghiem_chap3.html" class="card">
+                <span class="card-icon">🧠</span>
+                <h2 class="card-title">Chương 3</h2>
+                <p class="card-desc">Kiến trúc Bộ nhớ & Ngắt</p>
+            </a>
+
+            <a href="trac_nghiem_chap4.html" class="card">
+                <span class="card-icon">⏱️</span>
+                <h2 class="card-title">Chương 4</h2>
+                <p class="card-desc">Timer & Counter</p>
+            </a>
+
+            <a href="trac_nghiem_chap5.html" class="card">
+                <span class="card-icon">🔌</span>
+                <h2 class="card-title">Chương 5</h2>
+                <p class="card-desc">Ngoại vi Analog (ADC/DAC)</p>
+            </a>
+
+            <a href="trac_nghiem_chap6.html" class="card">
+                <span class="card-icon">📡</span>
+                <h2 class="card-title">Chương 6</h2>
+                <p class="card-desc">Giao tiếp Serial (UART, SPI, I2C)</p>
+            </a>
+
+            <a href="trac_nghiem_chap7.html" class="card">
+                <span class="card-icon">🔋</span>
+                <h2 class="card-title">Chương 7</h2>
+                <p class="card-desc">Năng lượng & Thời gian thực</p>
+            </a>
+        </div>
+        
+        <div class="footer">
+            &copy; 2024 - Bài tập Hệ nhúng
+        </div>
+    </div>
+</body>
+</html>
