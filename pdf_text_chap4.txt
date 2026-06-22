@@ -1,0 +1,528 @@
+ES, NLT 2024 1Chương 4: Truyền thông nối tiếp (Ghép nối nối tiếp)
+4.1 SPI
+4.2 I2C
+4.3 I2S
+4.4 UART
+4.5USB
+
+ES, NLT 2024 2Giới thiệu
+❑Truyền dữ liệu song song
+lTruyền nhận đồng thời nhiều bit dữ liệu. Cần nhiều chân GPIO.
+lCần có bus điều khiển, địa chỉ, dữ liệu. VD: LCD 1602
+❑Truyền dữ liệu nối tiếp
+lTruyền nhận theo từng bit nối tiếp nhau theo chuỗi.
+lCần có cơ chế xác định chu kỳ/tần số của chuỗi bit.
+lCần ít chân vào ra.
+Truyền thông nối tiếp Truyền thông song song
+
+ES, NLT 2024 34.1 SPI
+❑Serial Peripherals Interface, rất thông dụng để ghép nối các ngoại vi 
+tốc độ cao trên cùng một mạch.
+lThẻ nhớ, chip nhớ flash memory , MEM sensors , displays,…
+❑Là chuẩn truyền nối tiếp tốc độ cao, đồng bộ, hai chiều đồng thời.
+❑Thiết bị truyền nhận được chia thành 2 vai: Master và Slave. 
+❑4 tín hiệu
+lMOSI ( Master OutSlave In).
+lMISO ( Master In Slave Out).
+lSCLK (Serial Clock): tạo ra bởi Master
+lCS hay SS (Chip Select, Slave Select).
+❑Một số thiết bị slave đặt tên tín hiệu là SDI, SDO, SCK.
+
+
+ES, NLT 2024 4SPI config
+❑Ghép nối một Master và nhiều Slave đồng thời
+
+
+ES, NLT 2024 5SPI mode
+❑4 modes : Mode 0 –Mode 3
+
+
+ES, NLT 2024 6SPI transaction
+❑Master sends
+command
+❑Master sends data
+(write transaction ) or 
+❑Master reads data
+(read transaction )
+
+
+ES, NLT 2024 7Lập trình với SPI
+❑Đọc tài liệu UM1725 tìm hiểu các hàm sau
+
+
+ES, NLT 2024 8Ví dụ
+❑Một số linh kiện ghép nối qua chuẩn SPI
+Micro SD card I3G4250D MEMS gyroscopeRC522 RFID controller ILI9431 Graphics LCD Controller
+
+ES, NLT 2024 9Bài tập1: Ghép nối STM32F429 với RC522
+❑Kết nối RC522 với SPI4 trên STM32F429
+lSS → PE4 cần cấu hình GPIO riêng
+lSCK   → PE2 (SPI4_SCK) cấu hình theo SPI
+lMISO  → PE5 (SPI4_MISO)
+lMOSI → PE6 (SPI4_MOSI)❑RC522: module  RFID 13.56 MHz, hỗ trợ SPI, I2C, UART 
+→Module trong hộp làm việc ở chế độ SPI.
+Một số loại tag RFID 13.56 MHz RC522 RFID module
+
+ES, NLT 2024 10Bài tập: Ghép nối STM32F429 với RC522
+❑Tạo project mới, cấu hình các thông số
+lGPIO: chân PE4 chế độ Output Push -pull
+lUSART1: 115 kbps
+lSPI4: Full -Duplex Master với các thông số dưới đây
+
+
+ES, NLT 2024 11Bài tập: Ghép nối STM32F429 với RC522
+❑Thêm các file tm_stm32f4_mfrc522.* vào project.
+❑Thêm mã nguồn trong hàm main().
+❑Chạy và kiểm tra kết quả.
+
+
+ES, NLT 2024 12Tìm hiểu hoạt động của project RC522
+❑Hardware: phần cứng gồm STM32F4 + RC522
+❑HAL lib (SPI driver): cung cấp hàm điều khiển module ngoại vi SPI 
+trong STM32F4 cho phép gửi/nhận dữ liệu mức thấp qua SPI.
+❑RC522 lib (RC522 driver): cung cấp tập hàm giao tiếp mức cao với 
+RC522 để đọc/ghi dữ liệu trên thẻ RFID (thao tác ghi chưa được hỗ 
+trợ).
+❑Application: sử dụng RC522 lib cho các chức năng liên quan RFID 
+để xây dựng ứng dụng cuối.
+Hardware
+HAL lib
+RC522 lib
+Application
+
+ES, NLT 2024 13Bài tập: Ghép nối STM32F429 với RC522
+❑Tự thêm code vào project để đọc mã thẻ RFID và gửi về 
+PC qua cổng USART1.
+
+
+ES, NLT 2024 14Bài tập2: Ghép nối STM32F429 với I3G4250D
+❑I3G4250D là cảm biến gia tốc góc có sẵn trên board, nối 
+với STM32F429 qua cổng SPI5.
+SPI read SPI write
+
+ES, NLT 2024 15Bài tập2: Ghép nối STM32F429 với I3G4250D
+❑Viết chương  trình cho STM32F429 để đọc giá trị các gia 
+tốc góc I3G4250D theo 3 trục
+lGửi các giá trị gia tốc góc đến PC qua USART1.
+lBật LED3 nếu giá trị AngleX  > 0.
+lBật LED4 nếu AngleY  > 0.
+lBật cả LED3 và LED4 nếu giá trị AngleZ  > 0.
+
+ES, NLT 2024 16Bài tập: Ghép nối STM32F429 với I3G4250D
+❑Tạo project mới, set CPU clock 180 MHz
+❑Cấu hình cổng SPI5 trên board  STM32F429
+
+
+ES, NLT 2024 17Bài tập: Ghép nối STM32F429 với I3G4250D
+❑Thêm các file  thư viện của L3GD20 vào project.
+❑Thêm mã nguồn trong hàm main().
+❑Chạy và kiểm tra kết quả.
+
+
+ES, NLT 2024 18Bài tập: Ghép nối STM32F429 với I3G4250D
+❑Tự làm :thêm code để gửi dữ liệu liên tục về PC
+
+
+ES, NLT 2024 19Bài tập: Ghép nối STM32F429 với built -in touch LCD
+❑STM32F429I -DISC có một màn hình cảm ứng.
+lMàn hình 320x240 điều khiển bởi chip ILI9341 LCD controller 
+(SPI interface).  
+lTouch: điều khiển bởi STMPE811 resistive touch controller (I2C) .
+❑Code mẫu: ghép nối điều khiển ILI9341 để hiển thị hình lá 
+cờ Nhật Bản lên màn hình.
+
+
+ES, NLT 2024 20Bài tập 
+❑Tạo project mới, set CPU 
+clock 180 MHz
+❑Cấu hình cổng SPI5 trên 
+board  STM32F429
+❑Kết nối ILI9341 → Board
+lSS → PC2
+lDC → PD13
+lRST   → PD12
+lSCK   → PF7
+lMISO  → PF8 (off)
+lMOSI → PF9
+
+
+ES, NLT 2024 21Bài tập 
+
+
+ES, NLT 2024 22Bài tập 
+❑Thêm các file  thư viện của ILI9341 vào project.
+❑Thêm mã nguồn trong hàm main().
+❑Chạy và kiểm tra kết quả.
+
+
+ES, NLT 2024 23Bài tập 
+❑Hãy vẽ lá cờ Việt Nam!
+
+ES, NLT 2024 244.2 I2C
+❑Nhược điểm SPI: 
+lCần nhiều chân tín hiệu.
+lKhó ghép nối với nhiều slave cùng lúc.
+➔Inter-Integrated Circuit (I2C): chuẩn và giao thức thiết kế 
+bởi Philips Semiconductor, cho mục đích trao đổi thông 
+tin giữa các IC trên cùng một PCB.
+lDùng ít chân.
+lTốc độ cao.
+❑Ví dụ ngoại vi dùng I2C: display, sensor,...
+
+ES, NLT 2024 25I2C bus
+❑Mô hình kếtnối
+lSCL: serial clock
+lSDA: serial data
+
+
+ES, NLT 2024 26Giao thức trên I2C bus
+❑Master khởi tạophiên truyền
+lStart
+lAddress frame : 7 hoặc 10 bitđịachỉ+ R/W
+lData frame : 8 bit(cóthểtruyền nhiều frame )
+lStop
+❑Slave có địa chỉ trùng khớp sẽ nhận và thực thi lệnh 
+(đọc/ghi dữ liệu).
+
+
+ES, NLT 2024 27Lập trình với I2C
+❑Đọc tài liệu UM1725 tìm hiểu các hàm sau
+
+
+ES, NLT 2024 28Lập trình với I2C
+❑Ví dụ: hàm gửi dữ liệu
+❑Chú ý: 
+lDevAddress: số nguyên 8 bit chứa địa chỉ slave ở 7 bit cao , và 
+bit thấp nhất chứa giá trị R/W mã hóa chiều truyền dữ liệu.
+-R/W = 0: master ghi dữ liệu ra slave
+-R/W = 1: master đọc dữ liệu từ slaveHAL_StatusTypeDef  HAL_I2C_Master_Transmit (I2C_HandleTypeDef * hi2c, 
+uint16_t DevAddress , 
+uint8_t * pData, 
+uint16_t Size, 
+uint32_t Timeout)  
+
+ES, NLT 2024 29Bài tập: Ghép nối STM32F429 với OLED SH1106
+❑SH1106: module màn hình OLED đơn sắc, độ phân giải 
+128x64.
+❑Giao tiếp theo chuẩn I2C ở địa chỉ 0x3C.
+❑Lắp mạch vào cổng CN2 theo đúng thứ tự
+
+
+ES, NLT 2024 30Bài tập: Ghép nối STM32F429 với OLED SH1106
+❑Tạo project mới, set CPU clock 180 MHz
+❑Cấu hình cổng I2C3 trên board
+
+
+ES, NLT 2024 31Bài tập: Ghép nối STM32F429 với OLED SH1106
+❑Thêm các file sh1106.* và fonts.* vào project.
+❑Thêm mã nguồn trong hàm main().
+❑Chạy và kiểm tra kết quả.
+
+
+ES, NLT 2024 32Bài tập: Ghép nối STM32F429 với OLED SH1106
+❑Tự làm: đọc và hiển thị mã thẻ RFID lên màn hình 
+SH1106.
+❑Tự làm: ghép nối thêm timer, hiển thị giờ, phút, giây lên 
+màn hình SH1106.
+
+ES, NLT 2024 334.3. I2S
+❑Inter-IC Sound
+❑Phát triển bởi Philips Semiconductor (NXP) năm 1986
+❑Truyền dữliệuâm thanh PCM 2 kênh
+
+
+ES, NLT 2024 34I2S protocol
+❑Giao thức rấtđơn giản
+❑Truyền MSB trước→transmitter vàreceiver cóthểhỗ
+trợsốbitkhác nhau.
+
+
+ES, NLT 2024 354.4 UART
+❑Làchuẩn truyền nốitiếpkhông đồng bộ(Univers al 
+Asynchronous Receiver and T ransmitter ).
+❑Thuờng được gọi nhanh là serial port trên máy tính/hệ 
+nhúng.
+❑Đóng khung dữ liệu và quy ước tốc độ truyền (thay cho 
+tín hiệu clock ).
+
+
+ES, NLT 2024 36UART data frame
+❑1 start bit, 5-8 data bits, [parity ], 1-2 stop bits
+
+
+ES, NLT 2024 37Chuẩn UART và ghép nối UART trên STM32F429
+❑UART: chuẩn truyền nối tiếp không đồng bộ ( Univers al 
+Asynchronous Receiver and T ransmitter ).
+❑Thường được gọi nhanh là serial port trên máy tính/hệ 
+nhúng.
+❑Có thể cấu hình half duplex hoặc full duplex
+❑Sơ đồ kết nối.
+
+
+ES, NLT 2024 38Chuẩn UART và ghép nối UART trên STM32F429
+❑Chỉ có 1 bitdây nối mỗi chiều, làm thế nào để truyền các 
+byte dữ liệu?
+lFrame dữ liệu được truyền/nhận thành luồng bitvới chu kỳ bit
+biết trước: các mức tốc độ của UART được chuẩn hóa.
+lCó cơ chế đồng bộ ( synchronization ) để đánh dấu đầu/cuối 
+frame dữ liệu.
+❑UART data frame
+
+
+ES, NLT 2024 39Chuẩn RS232C
+❑Quy chuẩn tínhiệu truyền nốitiếp
+đồng bộgiữa cácthiết bị, sửdụng
+UART
+❑Mức điện áp: 
+l0: +3 đến+15V
+l1: -3 đến-15V
+❑Tốcđộtruyền (baudrate ): 1200, 
+2400, 4800, 9600, 19200, 38400, 
+57600, 115200
+❑Ngoài Rx, Txcòn có thêm 6 tín 
+hiệu điều khiển khác.
+
+
+ES, NLT 2024 40UART trên STM32F429
+❑STM32F429 hỗ trợ tối đa 8 cổng UART/USART, cấu 
+hình trong tabConnectivity .
+❑Điện áp giao tiếp: 3.3V
+❑Trên board STM32F429 -DISC: UART1 được nối sẵn với 
+mạch debug , ánh xạ vào cổng COM ảo trên PC.
+
+
+ES, NLT 2024 41Bài tập: lập trình ghép nối UART
+❑Lập trình gửi đoạn text“Hello ” từ STM32F429 lên PC
+lCấu hình USART1 trong Connectivity
+lMode : Asynchronous , Baud rate115200 bps, Word length 8 bits, 
+Parity none .
+
+
+ES, NLT 2024 42Bài tập: lập trình ghép nối UART
+❑Lập trình gửi đoạn text“Hello ” từ STM32F429 lên PC
+lCấu hình USART1 trong Connectivity
+lMode : Asynchronous , Baud rate115200 bps, Word length 8 bits, 
+Parity none .
+❑Gọi hàm gửi dữ liệu trong main loop
+
+
+ES, NLT 2024 43Bài tập: lập trình ghép nối UART
+❑Chạy và quan sát kết quả nhận được trên Hercules
+lChú ý cấu hình Hercules tương thích cấu hình UART trên 
+STM32F4
+
+
+ES, NLT 2024 44Bài tập
+❑Kết hợp các bài tập trên, gửi liên tục dữ liệu khoảng 
+cách nhận được từ cảm biến siêu âm về máy tính qua 
+cổng UART. 
+
+
+ES, NLT 2024 45Bài tập
+❑Nối 2 board STM32F429I bằng cổng USART1
+lBoard 1 –TX (PA9) → Board 2 –RX (PA10)
+lBoard 1 –RX (PA10) → Board 2 –TX (PA9)
+lBoard 1 –GND → Board 2 –GND 
+❑Viết chương trình cho 1 board làm transmitter, 1 board 
+làm receiver
+lTruyền một mảng 100 số nguyên từ board 1 sang board 2.
+lKhi board 1 truyền đủ 100 số thì bật LED3 trên board 1.
+lKhi board 2 nhận đủ 100 số thì bật LED3 trên board 2.
+
+
+ES, NLT 2024 46Bài tập
+
+
+ES, NLT 2024 47RS485
+❑Mở rộng từ RS232C
+❑Sửdụng cápxoắn truyền tínhiệu vi sai
+❑Mở rộng khoảng cách hoạt động: lên tới 1200m
+❑Tăng tốc độ truyền tối đa: lên tới 10 Mbps
+
+
+ES, NLT 2024 48So sánh RS-232C
+
+
+ES, NLT 2024 49VD: Xây dựng mạng RS485
+❑Module UART -RS485
+Mô hình kếtnối2 node qua RS485
+➔cần xây dựng giao thức truyền /nhận dữliệu
+
+ES, NLT 2024 504.5. USB
+❑Universal Serial Bus, từ1994 ( Compaq, DEC, IBM, Intel, 
+Microsoft, NEC and Nortel )
+❑Chuẩn ghép nốiphổbiến nhất hiện nay (cho PC)
+❑Truyền thông tin nốitiếpđồng bộtốcđộcao
+
+
+ES, NLT 2024 51Các thành phần
+❑USB host: làhost/master trên busUSB, điều
+khiển mọihoạt động trên bus.
+❑USB hub: mởrộng cho phép 1 host nốinhiều
+thiết bị
+❑USB device : thiết bịđiều khiển bởihost.
+
+
+ES, NLT 2024 52Usb bustopology
+
+
+ES, NLT 2024 53Tínhiệu USB
+Pin NameCable 
+colorDescription
+1 VCC Red +5 VDC
+2 D- White Data -
+3 D+ Green Data +
+4 GND Black GroundPinPin
+NameDescription
+1 VBus +5V Power
+2 USB D -
+USB 2.0 data
+3 USB D+
+4 GND Ground for power return
+5 StdA_SSRX - SuperSpeed receiver
+6 StdA_SSRX+ SuperSpeed receiver
+7 GND_DRAIN Ground for signal return
+8 StdA_SSTX - SuperSpeed transmitter
+9 StdA_SSTX+ SuperSpeed transmitter
+USB 1.0/2.0 USB 3.x
+
+ES, NLT 2024 54USB data communication
+❑MãhóaNRZI (Non -return to zero inverted )
+
+
+ES, NLT 2024 55Hoạt động trên bus
+❑Khởi tạothiết bị(USB Enumeration )
+lLàtoàn bộquátrình từkhi USB host phát hiện có1 device được
+nốivàobus, xácđịnh loạithiết bị, đếnkhi khởi tạoxong cấuhình
+hoạt động vànạpdriver .
+lThực hiện 1 lầnkhi thiết bịnốivàobus.
+lMỗithiết bịcó1 địachỉ(từ1-127).
+lĐịachỉmặc định là0.
+❑Trao đổidữliệu:
+lUSB host liên tụcquery trạng tháitấtcảcácthiết bịtrên bus. 
+lThiết bịnàocầntrao đổidữliệuvớihost thìtrảlời.
+
+ES, NLT 2024 56Khởi tạothiết bị
+https://www.totalphase.com
+
+ES, NLT 2024 57USB enumeration
+▪Khi thiết bịđược cắm vào host /hub : host nhận
+được sựkiện cóthiết bịmới .
+▪Host gửitínhiệu reset thiết bịmới→thiết bịmới
+được đặtở địachỉmặc định = 00H. Thiết bịđược
+phép lấydòng max = 150 mA từbus.
+
+
+ES, NLT 2024 58USB enumeration
+▪Host gửi“Get_Device_Descriptor ” request đến địachỉ
+00H. →Device trảlại8 byte đầu của Device Descriptor
+(đểlấymax packet size cho Endpoint 0).
+▪Host gửi“Set_Address ” request đểgán địachỉ(duy 
+nhất ) cho thiết bị.
+▪Thiết bịnhận địachỉvàlưu lại.
+▪Host gửi“Get_Device_Descriptor ” lầnnữa đểlấytoàn
+bộDevice Descriptor đầy đủ.
+▪Host decode Device Descriptor đểlấythông tin vềthiết
+bị: loại thiết bị, Product ID/ Vendor ID, tên nhà sản
+xuất …
+
+ES, NLT 2024 59USB enumeration
+
+
+ES, NLT 2024 60USB enumeration
+▪Host gửi“Get_Configuration_Descriptor ” và
+“Get_Interface_Descriptor ” đểlấythêm cácthông tin 
+vềthiết bị.
+
+
+ES, NLT 2024 61
+
+
+ES, NLT 2024 62USB descriptor
+
+
+ES, NLT 2024 63USB Enumeration
+❑Cuối cùng host nạpdevice driver tương ứngvớithiết bị.
+❑Hệđiều hành xácđịnh driver dựavàocặpgiátrịProduct 
+ID/Vendor ID đểload fileINF tương ứng.
+❑Host gửi“Set_Configuration ” request đểthiết lậpcấu
+hình hoạt động cho thiết bị.
+❑Thiết bịchuyển sang trạng tháiConfigured vàbắtđầu
+trao đổidữliệu(theo điều khiển củaHost).
+
+ES, NLT 2024 64Trao đổidữliệutrên busUSB
+❑Host liên tụcquery trạng tháicủacácthiết bịcótrên bus.
+❑Request từhost được gửikèm địachỉcủathiết bịtương 
+ứng. Thiết bịnàocóđịachỉtrùng vớiđịachỉnàysẽđược
+trảlờihost.
+❑Thiết bịkhông códữliệu→trảlờikhông có
+❑Thiết bịcódữliệucầntrao đổidữliệu→trảlờiACK để
+host biếtvàkhởi tạophiên truyền dữliệu.
+
+ES, NLT 2024 65Bài tập
+❑Sử dụng phần mềm HHD USB Monitor quan sát quá 
+trình trao đổi dữ liệu với thiết bị USB.
+
+ES, NLT 2024 66Bài tập
+❑Lập trình cấu hình cổng USB -OTG trên STM32F429 
+thành thiết bị HID với profile của USB mouse, và mỗi lần 
+nút PA0 được bấm thì có sự kiện mouse click được gửi 
+tới PC.
+
+ES, NLT 2024 67Bài tập: USB HID
+❑Tạo project mới, cấu hình RCC và HCLK = 168 MHz (để 
+có clock 48 MHz cho USB).
+
+
+ES, NLT 2024 68Bài tập: USB HID
+❑Cấu hình hardware trong ioc
+lChân PA0: GPIO External interrupt Rising/Falling edges, bật cho phép ngắt của 
+GPIO_EXTI0 trong NVIC.
+lUSB_OTG_HS: Internal FS Phy Device_Only
+
+
+ES, NLT 2024 69Bài tập: USB HID
+❑Cấu hình Middleware and Software component
+lChọn USB_DEVICE
+lĐặt chế độ Human Interface Device (HID)
+
+
+ES, NLT 2024 70Bài tập: USB HID
+❑Khai báo kiểu mouseHID trong main.h, đóng gói 4 byte 
+dữ liệu ứng với USB Mouse report
+lbutton: trạng thái nút chuột được bấm. 1 là nút trái, 2 là nút phải.
+lmouse_x, mouse_y: di chuyển của chuột theo 2 phương x và y.
+lwheel: giá trị cuộn.
+
+
+ES, NLT 2024 71Bài tập: USB HID
+❑Khai báo biến trong main.c
+
+
+ES, NLT 2024 72Bài tập: USB HID
+❑Thêm code điều khiển mouse vào main loop
+
+
+ES, NLT 2024 73Bài tập: USB HID
+❑Nạp và chạy code trên mạch.
+❑Cắm dây micro USB vào cổng USB USER (cạnh dưới 
+màn hình LCD) và nối với máy tính.
+❑Quan sát: khi bấm nút User (PA0) thì con trỏ chuột di 
+chuyển.
+
+ES, NLT 2024 74Bài tập: USB HID
+❑Giải thích hoạt động của mạch.
+Hardware
+HAL USB OTG
+USB_DEVICE lib
+Application Đóng gói USB report theo đúng format của USB 
+mouse để mô phỏng mouse click và mouse move  
+Cung cấp kết nối vật lý theo chuẩn USB
+USB Human Interface Devices - OSDev  WikiCài đặt các hàm trao đổi dữ liệu ứng với HID Class
+Xử lý các sự kiện theo đúng giao thức USB: bắt tay, 
+khởi tạo device, nhận request và trả lời host
+
+ES, NLT 2024 75Bài tập: USB HID
+❑Tự làm: xử lý ngắt khi bấm nút PA0 để gửi sự kiện 
+mouse up/mouse down tương ứng khi nút PA0 được 
+bấm/nhả. 

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hệ nhúng - Chương 3</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --domain-bg: #f5f3ff;
+            --domain-border: #ddd6fe;
+            --domain-text: #4c1d95;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #ede9fe 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);
+        }
+
+        .nav-link.inactive {
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+
+        .nav-link.inactive:hover {
+            background: #ede9fe;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-item input[type="radio"]:checked + .option-label {
+            border-color: var(--primary);
+            background: #f5f3ff;
+            font-weight: 600;
+        }
+
+        .question-card.answered.correct .option-item input[type="radio"]:checked + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .question-card.answered.wrong .option-item input[type="radio"]:checked + .option-label {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .question-card.answered .option-item input[type="radio"][data-is-correct="true"] + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            border-width: 2px;
+        }
+        
+        .feedback-area {
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .correct-badge { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+        .wrong-badge { background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+        .domain-knowledge {
+            background: var(--domain-bg);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 4px 8px 8px 4px;
+            color: var(--domain-text);
+            line-height: 1.6;
+        }
+
+        .domain-knowledge strong {
+            color: var(--primary-hover);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 3px solid var(--primary);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 0px rgba(139, 92, 246, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="trac_nghiem.html" class="nav-link inactive">📚 C.1: Tổng hợp</a>
+        <a href="trac_nghiem_chap2.html" class="nav-link inactive">🔬 C.2: Phần cứng</a>
+        <a href="trac_nghiem_chap3.html" class="nav-link active">⚡ C.3: Cortex-M4</a>
+        <a href="trac_nghiem_chap4.html" class="nav-link inactive">📡 C.4: Truyền thông</a>
+    </div>
+
+    <h1>Kiểm tra chuyên sâu: Hệ Nhúng</h1>
+    <p class="subtitle">
+        <b>Chương 3 - Vi điều khiển 32 bit ARM Cortex-M4</b><br>
+        15 câu hỏi đi sâu vào Kiến trúc ARM, GPIO, Interrupt, Timer, HC-SR04 & LCD 1602.<br>
+        <i>Bao gồm giải thích "Domain Knowledge" chi tiết cho từng câu.</i>
+    </p>
+
+    <div id="quiz-form"></div>
+
+    <button type="button" class="btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Hiển thị Kiến thức mở rộng</button>
+
+    <div id="result-box" class="result-container">
+        <h2>Kết Quả Của Bạn</h2>
+        <div class="result-score" id="score-display">0/15</div>
+        <p id="score-message" style="font-size: 1.2rem; font-weight: 500;"></p>
+        <button class="btn-submit" style="width: auto; margin: 1.5rem auto 0; padding: 0.8rem 2.5rem;" onclick="location.reload()">Làm lại bài này</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "So với vi điều khiển 8-bit (như AVR, 8051), ưu điểm vượt trội của vi điều khiển 32-bit (như STM32F4) là gì?",
+            options: [
+                "A. Tiêu thụ năng lượng cực kỳ thấp, có thể chạy bằng pin cúc áo trong nhiều năm.",
+                "B. Bus dữ liệu 32-bit, tốc độ xung nhịp cao (100-200MHz), tích hợp nhiều ngoại vi và khả năng xử lý toán học phức tạp.",
+                "C. Mã nguồn chương trình (firmware) nhỏ hơn và dễ lập trình bằng hợp ngữ (Assembly) hơn.",
+                "D. Khả năng chống nhiễu tốt hơn trong môi trường điện từ mạnh."
+            ],
+            correct: 1,
+            domain: "MCU 8-bit thường chỉ có xung nhịp 10-20MHz và xử lý dữ liệu từng byte (8-bit) một. Trong khi đó, dòng Cortex-M4 32-bit (như STM32F429) có bus dữ liệu rộng hơn, lấy lệnh và tính toán nhanh hơn. Nó có thể xử lý các phép toán số nguyên 32-bit hoặc số thực (FPU tích hợp) chỉ trong 1 chu kỳ máy, rất phù hợp cho các ứng dụng đòi hỏi hiệu năng cao như xử lý âm thanh, đồ họa hay điều khiển động cơ phức tạp."
+        },
+        {
+            q: "Công ty ARM Ltd có mô hình kinh doanh đặc biệt nào trong ngành công nghiệp vi mạch bán dẫn?",
+            options: [
+                "A. Chỉ thiết kế kiến trúc lõi CPU (ARM core) và bán bản quyền thiết kế cho các hãng khác sản xuất chip.",
+                "B. Tự tay sản xuất từ A đến Z mọi con chip Cortex và bán trực tiếp cho người tiêu dùng.",
+                "C. Chỉ sản xuất phần mềm hệ điều hành chạy trên các thiết bị nhúng.",
+                "D. Chuyên sản xuất các bo mạch phát triển (Development Kit) giá rẻ cho sinh viên."
+            ],
+            correct: 0,
+            domain: "Đây được gọi là mô hình cấp phép tài sản trí tuệ (IP - Intellectual Property). ARM chỉ tập trung nghiên cứu, thiết kế phần lõi xử lý (CPU Core) và tập lệnh. Sau đó, họ bán bản quyền cho các hãng như STMicroelectronics, NXP, Texas Instruments. Các hãng này lấy lõi ARM nhúng thêm các bộ nhớ và ngoại vi (ADC, Timer, GPIO...) của riêng họ vào để đúc thành một con chip vi điều khiển hoàn chỉnh mang thương hiệu của họ (như dòng STM32)."
+        },
+        {
+            q: "Trong hệ sinh thái lõi ARM Cortex, dòng Cortex-M được thiết kế tối ưu cho mục đích gì?",
+            options: [
+                "A. Chạy hệ điều hành Linux/Android cho điện thoại thông minh (Application).",
+                "B. Xử lý các hệ thống phanh điện tử ABS trên ô tô yêu cầu độ tin cậy thời gian thực tuyệt đối (Real-time).",
+                "C. Làm Vi điều khiển (Microcontroller) trong các hệ nhúng IoT, giá rẻ, tiết kiệm năng lượng.",
+                "D. Làm vi xử lý trung tâm cho các máy chủ lưu trữ đám mây (Cloud server)."
+            ],
+            correct: 2,
+            domain: "Chữ 'M' trong Cortex-M viết tắt của Microcontroller. Kiến trúc này được loại bỏ các bộ quản lý bộ nhớ phức tạp (MMU) để làm cho con chip nhỏ nhất có thể, giá thành siêu rẻ và ngốn cực ít điện. Nó dùng cho các thiết bị thông minh nhỏ gọn, thiết bị đeo, nhà thông minh. (Cortex-A dành cho điện thoại/tablet, Cortex-R dành cho hệ thống thời gian thực khắt khe)."
+        },
+        {
+            q: "Khi làm việc với vi điều khiển 32-bit có tốc độ xung nhịp (Clock rate) rất cao (như STM32F4 chạy 180MHz), mô hình lập trình nào dưới đây KHÔNG CÒN tối ưu và nên hạn chế sử dụng?",
+            options: [
+                "A. Sử dụng Ngắt (Interrupt) để bắt sự kiện ngoài.",
+                "B. Dùng cấu trúc Hỏi vòng liên tục (Polling) trong vòng lặp main().",
+                "C. Sử dụng DMA (Direct Memory Access) để truyền dữ liệu.",
+                "D. Sử dụng Hệ điều hành thời gian thực (RTOS)."
+            ],
+            correct: 1,
+            domain: "Hỏi vòng (Polling) là việc CPU cứ liên tục chạy một vòng lặp chỉ để hỏi 'Nút đã bấm chưa?' hoặc 'Có dữ liệu đến chưa?'. Với một CPU chạy 180 triệu lệnh/giây, việc bắt nó đứng chờ vô ích là sự lãng phí sức mạnh khổng lồ. Để tận dụng hiệu năng, hệ thống hiện đại phải chuyển sang dùng Ngắt (Interrupt) báo hiệu khi có sự kiện, hoặc dùng DMA để tự động chuyển dữ liệu, giải phóng CPU đi làm việc khác hoặc chuyển sang chế độ ngủ (Sleep) để tiết kiệm pin."
+        },
+        {
+            q: "Trong lập trình giao tiếp GPIO trên vi điều khiển STM32, thanh ghi nào dùng để cấu hình hướng hoạt động (là Input hoặc Output) cho các chân của cổng?",
+            options: [
+                "A. Thanh ghi GPIOx_MODER",
+                "B. Thanh ghi GPIOx_IDR",
+                "C. Thanh ghi GPIOx_ODR",
+                "D. Thanh ghi GPIOx_PUPDR"
+            ],
+            correct: 0,
+            domain: "Mỗi cổng GPIO (ví dụ Port A, Port B) trên kiến trúc STM32 có hệ thống thanh ghi 32-bit. <b>MODER (Mode Register)</b> quy định chế độ hoạt động của chân: 00 là Input, 01 là Output, 10 là Alternate Function (Dồn kênh), 11 là Analog. Các thanh ghi khác: IDR dùng để đọc dữ liệu Input vào, ODR dùng để xuất dữ liệu Output ra, PUPDR dùng cấu hình điện trở kéo (Pull-up/Pull-down)."
+        },
+        {
+            q: "Khái niệm 'Dồn kênh' (Multiplexing / Alternate Function) đối với cấu trúc chân GPIO trên vi điều khiển mang ý nghĩa gì?",
+            options: [
+                "A. Một chân GPIO có thể vừa đóng vai trò Input và Output tại cùng một thời điểm vi mô.",
+                "B. Một chân vật lý có thể được cấu hình bằng phần mềm để thực hiện nhiều chức năng phần cứng khác nhau (VD: làm I/O, chân UART, chân Timer...).",
+                "C. Nối song song nhiều chân vi điều khiển lại để truyền tải dòng điện lớn hơn.",
+                "D. Ghép nhiều vi điều khiển lại với nhau để tạo thành một siêu vi tính."
+            ],
+            correct: 1,
+            domain: "Để nhúng một lượng khổng lồ các ngoại vi (UART, SPI, I2C, ADC, PWM...) vào một con chip nhỏ nhưng vẫn giữ số lượng chân cắm (pins) vật lý ít nhất có thể (để giảm giá và kích thước mạch), nhà sản xuất cho phép một chân vật lý gánh nhiều vai trò. Người lập trình sẽ cài đặt thanh ghi Alternate Function (AFRH/AFRL) để 'chuyển mạch' bên trong chip, nối chân đó vào khối ngoại vi mà họ cần dùng tại thời điểm đó."
+        },
+        {
+            q: "Điểm khác biệt cơ bản giữa hai bộ thư viện phần mềm LL (Low-Layer) và HAL (Hardware Abstraction Layer) do hãng STMicroelectronics cung cấp là gì?",
+            options: [
+                "A. LL chỉ dùng cho dòng STM32 8-bit, còn HAL dùng cho 32-bit.",
+                "B. LL điều khiển trực tiếp thanh ghi nên sinh mã máy nhỏ gọn và chạy cực nhanh, trong khi HAL cung cấp API bậc cao dễ lập trình nhưng nặng nề hơn.",
+                "C. HAL yêu cầu người dùng phải tự tính toán từng địa chỉ thanh ghi bộ nhớ.",
+                "D. Cả hai hoàn toàn giống nhau, chỉ là tên gọi khác nhau do phiên bản cũ và mới."
+            ],
+            correct: 1,
+            domain: "HAL (Lớp trừu tượng hóa phần cứng) sinh ra để che giấu sự phức tạp của thanh ghi. Nó cung cấp các hàm thân thiện (như <code>HAL_GPIO_WritePin</code>), giúp mã nguồn có tính khả chuyển cao (dễ dàng copy code từ chip F4 sang chip L4). Tuy nhiên, vì nó có nhiều lệnh kiểm tra lỗi rườm rà nên code khá chậm. LL (Low-Layer) bản chất là các đoạn macro C trực tiếp ghi thẳng số vào thanh ghi, cực kỳ tối ưu cho các hệ thống cần thời gian đáp ứng micro-giây."
+        },
+        {
+            q: "Khối phần cứng nào bên trong kiến trúc ARM Cortex-M có nhiệm vụ quản lý tất cả các nguồn Ngắt (Interrupt) và quyết định mức độ ưu tiên giữa chúng?",
+            options: [
+                "A. EXTI (External Interrupt/Event Controller).",
+                "B. DMA (Direct Memory Access).",
+                "C. NVIC (Nested Vectored Interrupt Controller).",
+                "D. SysTick (System Tick Timer)."
+            ],
+            correct: 2,
+            domain: "NVIC là 'Nhạc trưởng' quản lý Ngắt. Mọi tín hiệu ngắt từ bên ngoài (nút bấm) hay bên trong (Timer, UART) đều phải xin phép NVIC trước khi đến được CPU. Điểm mạnh mẽ của NVIC (Nested) là nó hỗ trợ 'Ngắt lồng nhau'. Nghĩa là nếu CPU đang mải mê xử lý một Ngắt ưu tiên thấp (như truyền xong 1 byte USB), nhưng bỗng có Ngắt khẩn cấp (như báo lỗi cháy nổ) có ưu tiên cao hơn gửi tới, NVIC sẽ lập tức tạm dừng ngắt hiện tại, nhảy sang xử lý ngắt khẩn cấp, rồi mới quay về làm tiếp."
+        },
+        {
+            q: "Timer (bộ định thời) hoạt động dựa trên nguyên tắc đếm các xung nhịp nhị phân. Công thức tính 'Tần số ngắt' của Basic Timer phụ thuộc chính vào hai thông số nào?",
+            options: [
+                "A. Độ dài từ lệnh (32-bit) và dung lượng RAM.",
+                "B. Prescaler (Bộ chia tần số) và Counter Period (Giá trị đếm ngưỡng tràn).",
+                "C. Tốc độ lấy mẫu ADC và Baudrate của UART.",
+                "D. Nhiệt độ của chip và nguồn cấp VCC."
+            ],
+            correct: 1,
+            domain: "Timer bản chất là một bộ đếm số (counter). Nó nhận xung nhịp hệ thống (ví dụ 90MHz), sau đó đi qua khối chia tần số <b>Prescaler</b> để làm chậm nhịp đi (ví dụ chia 90, còn 1MHz). Sau đó, mỗi 1 micro-giây bộ đếm sẽ tăng 1 đơn vị. Khi bộ đếm chạm đến ngưỡng giới hạn do lập trình viên cài đặt ở <b>Counter Period</b>, nó sẽ bị tràn (Overflow), tự động quay về 0 và gửi một tín hiệu Ngắt (Interrupt) đánh thức CPU."
+        },
+        {
+            q: "Khi lập trình giao tiếp với một nút bấm (Button), việc sử dụng Ngắt ngoài (EXTI) có lợi ích vượt trội nào so với sử dụng vòng lặp Hỏi vòng (Polling)?",
+            options: [
+                "A. Đỡ phải cấu hình chân GPIO thành chế độ Input.",
+                "B. Tốc độ chạy mã máy của hàm ngắt nhanh gấp 10 lần vòng lặp.",
+                "C. Tự động loại bỏ hoàn toàn hiện tượng nảy phím (bouncing) mà không cần viết thêm code.",
+                "D. Giải phóng CPU: CPU không phải liên tục đọc trạng thái nút, có thể làm việc khác hoặc đi ngủ (Sleep) cho đến khi nút thực sự bị tác động."
+            ],
+            correct: 3,
+            domain: "Sức mạnh của phần cứng EXTI (Bộ điều khiển ngắt ngoài) là nó theo dõi sự thay đổi điện áp một cách tự động và độc lập với CPU. Bạn chỉ cần cấu hình: 'Khi chân PA0 chuyển từ 0V lên 3.3V (Sườn lên - Rising Edge), hãy ngắt CPU!'. Kể từ đó, CPU hoàn toàn rảnh tay, không phải liên tục chạy lệnh đọc GPIO nữa. Chỉ khoảnh khắc phím được nhấn, phần cứng mới réo chuông gọi CPU vào hàm <code>EXTI0_IRQHandler</code>."
+        },
+        {
+            q: "Cảm biến siêu âm HC-SR04 đo khoảng cách bằng nguyên lý nào?",
+            options: [
+                "A. Đo cường độ dòng điện tiêu thụ giảm dần khi vật cản càng xa.",
+                "B. Phát ra chùm ánh sáng laser và đo góc khúc xạ.",
+                "C. Phát một chùm sóng âm 40kHz, sau đó đo thời gian (độ rộng xung ở chân Echo) từ lúc phát đến khi nhận được sóng dội lại.",
+                "D. Tính toán sự thay đổi điện dung môi trường xung quanh."
+            ],
+            correct: 2,
+            domain: "Nguyên lý truyền sóng: Vi điều khiển cấp một xung ngắn 10 micro-giây vào chân <b>Trig</b>. HC-SR04 sẽ phát ra chùm siêu âm. Ngay lúc phát, chân <b>Echo</b> của nó dựng lên mức Cao (1). Sóng siêu âm đập vào tường dội lại, HC-SR04 nhận được sóng sẽ kéo chân Echo xuống mức Thấp (0). MCU sử dụng chức năng bắt ngắt sườn (Input Capture) của Timer để đo chính xác thời gian Delta-T chân Echo ở mức Cao. Quãng đường = (Vận tốc âm thanh x Delta-T) / 2."
+        },
+        {
+            q: "Trong giao tiếp vi điều khiển với màn hình LCD 1602 (chuẩn Hitachi HD44780), chân tín hiệu RS (Register Select) đóng vai trò gì?",
+            options: [
+                "A. Bật hoặc tắt đèn nền (Backlight) của màn hình.",
+                "B. Quyết định hướng dữ liệu là Ghi (Write) vào LCD hay Đọc (Read) từ LCD.",
+                "C. Tạo xung nhịp đồng bộ để chốt dữ liệu vào IC điều khiển.",
+                "D. Báo cho LCD biết byte dữ liệu gửi đến là một 'Lệnh điều khiển' (Command) hay là 'Mã ký tự hiển thị' (Data)."
+            ],
+            correct: 3,
+            domain: "LCD 1602 giao tiếp qua các đường Data (D0-D7). Nhưng làm sao LCD phân biệt được byte '0x01' có nghĩa là 'In ra màn hình ký tự lạ' hay 'Xóa trắng màn hình'? Chân <b>RS (Register Select)</b> giải quyết việc này. Nếu bạn kéo RS = 0, LCD coi byte gửi đến là Lệnh (như di chuyển con trỏ, xóa màn hình). Nếu kéo RS = 1, LCD coi đó là mã ASCII và in thẳng nó ra hiển thị."
+        },
+        {
+            q: "Khi lập trình trên thư viện HAL, hàm <code>HAL_Delay()</code> KHÔNG NÊN được gọi bên trong các hàm xử lý ngắt (IRQHandler). Nguyên nhân tử huyệt của việc này là gì?",
+            options: [
+                "A. Hàm này sẽ làm chập mạch chân GPIO đang ngắt.",
+                "B. Hàm này sử dụng ngắt SysTick; nếu ngắt hiện tại có độ ưu tiên cao hơn SysTick, ngắt SysTick không thể chạy, dẫn đến vòng lặp Delay bị kẹt vĩnh viễn (Deadlock).",
+                "C. Trình biên dịch C sẽ lập tức báo lỗi Syntax Error không cho phép biên dịch.",
+                "D. Nó làm tăng kích thước file Hex vượt quá bộ nhớ Flash."
+            ],
+            correct: 1,
+            domain: "Lỗi kinh điển của người mới học: Hàm <code>HAL_Delay()</code> thực chất là một vòng lặp ngồi chờ biến <code>uwTick</code> tăng lên. Biến này lại được tăng bởi một Ngắt định thời hệ thống gọi là SysTick. Nếu bạn đang đứng trong Hàm xử lý ngắt A (ưu tiên cao), ngắt A chặn mọi ngắt ưu tiên thấp hơn (bao gồm SysTick). Vậy là <code>uwTick</code> không bao giờ tăng, và vòng lặp Delay của bạn thành vòng lặp vô tận, vi điều khiển bị treo chết đơ!"
+        },
+        {
+            q: "Trên Kit phát triển STM32F429I-DISCOVERY, nhà sản xuất đã tích hợp sẵn một mạch phụ có tên là ST-Link. Mạch này dùng để làm gì?",
+            options: [
+                "A. Đóng vai trò là mạch nạp mã máy và gỡ lỗi (Debugger) trực tiếp từ máy tính vào chip qua cổng USB.",
+                "B. Là mạch khuếch đại tín hiệu Wi-Fi và Bluetooth cho bo mạch.",
+                "C. Đo lường mức tiêu thụ dòng điện của chip Cortex-M4.",
+                "D. Cung cấp tín hiệu hình ảnh HDMI để xuất ra màn hình máy tính."
+            ],
+            correct: 0,
+            domain: "Thông thường, để lập trình chip trắng, bạn phải mua thêm mạch nạp ngoài (Programmer). Nhưng với dòng Kit Discovery hay Nucleo, ST tích hợp luôn một vi điều khiển phụ nhỏ bên cạnh để làm nhiệm vụ mạch nạp (ST-Link). Thông qua giao thức SWD (Serial Wire Debug), nó không chỉ bơm file .Hex vào Flash mà còn cho phép IDE trên máy tính đặt Breakpoint (dừng code đột ngột giữa chừng), xem giá trị từng thanh ghi, từng biến trong RAM theo thời gian thực (Debugging)."
+        },
+        {
+            q: "Khi điều khiển module Dãy LED 7 thanh (có nhiều chữ số) trên cùng một Bus dữ liệu, người ta dùng kỹ thuật 'Quét LED' (Multiplexing) thay vì đấu trực tiếp mọi bóng đèn vào chip. Lợi ích thiết thực nhất của kỹ thuật này là gì?",
+            options: [
+                "A. Làm cho ánh sáng của đèn LED sắc nét và rực rỡ hơn nhiều lần.",
+                "B. Tiết kiệm lượng lớn chân GPIO của vi điều khiển thay vì phải tốn hàng chục chân cho từng phân đoạn LED.",
+                "C. Loại bỏ hiện tượng nhiễu từ trường của các bóng LED.",
+                "D. Giúp LED không bao giờ bị cháy dù cấp điện áp cao."
+            ],
+            correct: 1,
+            domain: "Nếu bảng LED có 4 chữ số, nối trực tiếp sẽ tốn 4 x 8 = 32 chân GPIO. Kỹ thuật quét (Multiplexing) sẽ nối song song tất cả các đoạn (a-g) của 4 số vào chung 1 Bus 8-bit, cộng thêm 4 chân Transistor cấp nguồn riêng cho 4 số (tổng cộng 12 chân). MCU sẽ chớp nhoáng: Bật số 1 -> Xuất mã -> Tắt số 1 -> Bật số 2 -> Xuất mã. Quá trình này lặp lại siêu tốc >50Hz, mắt người sẽ bị đánh lừa bởi <i>hiện tượng lưu ảnh võng mạc</i>, cảm giác như cả 4 số đều đang hiển thị sáng rực cùng lúc."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIndex) => {
+            const isCorrect = (optIndex === q.correct);
+            optionsHtml += `
+                <li class="option-item">
+                    <input type="radio" name="q${index}" id="q${index}-opt${optIndex}" value="${optIndex}" data-is-correct="${isCorrect}">
+                    <label class="option-label" for="q${index}-opt${optIndex}">${opt}</label>
+                </li>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3 class="question-title">Câu ${index + 1}: ${q.q}</h3>
+            <ul class="options-list">
+                ${optionsHtml}
+            </ul>
+            <div class="feedback-area">
+                <div class="status-badge"></div>
+                <div class="domain-knowledge">
+                    <strong>💡 Kiến thức mở rộng (Domain Knowledge)</strong>
+                    <span>${q.domain}</span>
+                </div>
+            </div>
+        `;
+        quizForm.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = card.querySelector(`input[name="q${index}"]:checked`);
+            
+            card.classList.remove('answered', 'correct', 'wrong');
+
+            if (!selected) {
+                allAnswered = false;
+            } else {
+                card.classList.add('answered');
+                const feedbackArea = card.querySelector('.feedback-area');
+                const badge = card.querySelector('.status-badge');
+                
+                feedbackArea.style.display = 'block';
+
+                if (parseInt(selected.value) === q.correct) {
+                    card.classList.add('correct');
+                    badge.className = 'status-badge correct-badge';
+                    badge.innerHTML = '✅ Lựa chọn Chính xác';
+                    score++;
+                } else {
+                    card.classList.add('wrong');
+                    badge.className = 'status-badge wrong-badge';
+                    badge.innerHTML = '❌ Lựa chọn Sai';
+                }
+            }
+            
+            const inputs = card.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+        });
+
+        const resultBox = document.getElementById('result-box');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Tuy nhiên hệ thống vẫn sẽ chấm các câu bạn đã điền và hiển thị kiến thức mở rộng.");
+        }
+
+        resultBox.style.display = 'block';
+        submitBtn.style.display = 'none';
+        scoreDisplay.textContent = `${score}/${questions.length}`;
+
+        const percentage = score / questions.length;
+        if (percentage === 1) {
+            scoreMessage.textContent = "Xuất sắc! Bạn đã làm chủ hoàn toàn kiến thức lõi về lập trình MCU ARM Cortex-M4.";
+            scoreMessage.style.color = "var(--correct-text)";
+        } else if (percentage >= 0.7) {
+            scoreMessage.textContent = "Rất tốt! Nền tảng lập trình thanh ghi và ngoại vi STM32 của bạn khá vững.";
+            scoreMessage.style.color = "var(--primary)";
+        } else {
+            scoreMessage.textContent = "Kiến thức về Interrupt, Timer và GPIO hơi phức tạp. Hãy đọc kỹ thẻ Domain Knowledge để ôn tập lại bản chất nhé!";
+            scoreMessage.style.color = "var(--wrong-text)";
+        }
+
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

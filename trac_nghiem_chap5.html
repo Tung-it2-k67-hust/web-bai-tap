@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hệ nhúng - Chương 5</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --primary: #10b981; /* Emerald */
+            --primary-hover: #059669;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --domain-bg: #ecfdf5;
+            --domain-border: #a7f3d0;
+            --domain-text: #065f46;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #d1fae5 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .nav-link.inactive {
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+
+        .nav-link.inactive:hover {
+            background: #d1fae5;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-item input[type="radio"]:checked + .option-label {
+            border-color: var(--primary);
+            background: #ecfdf5;
+            font-weight: 600;
+        }
+
+        .question-card.answered.correct .option-item input[type="radio"]:checked + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .question-card.answered.wrong .option-item input[type="radio"]:checked + .option-label {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .question-card.answered .option-item input[type="radio"][data-is-correct="true"] + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            border-width: 2px;
+        }
+        
+        .feedback-area {
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .correct-badge { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+        .wrong-badge { background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+        .domain-knowledge {
+            background: var(--domain-bg);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 4px 8px 8px 4px;
+            color: var(--domain-text);
+            line-height: 1.6;
+        }
+
+        .domain-knowledge strong {
+            color: var(--primary-hover);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 3px solid var(--primary);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 0px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="trac_nghiem.html" class="nav-link inactive">📚 C.1: Tổng hợp</a>
+        <a href="trac_nghiem_chap2.html" class="nav-link inactive">🔬 C.2: Phần cứng</a>
+        <a href="trac_nghiem_chap3.html" class="nav-link inactive">⚡ C.3: Cortex-M4</a>
+        <a href="trac_nghiem_chap4.html" class="nav-link inactive">📡 C.4: Truyền thông</a>
+        <a href="trac_nghiem_chap5.html" class="nav-link active">🌍 C.5: Thế giới thực</a>
+        <a href="trac_nghiem_chap6.html" class="nav-link inactive">⚙️ C.6: FreeRTOS & UI</a>
+    </div>
+
+    <h1>Kiểm tra chuyên sâu: Hệ Nhúng</h1>
+    <p class="subtitle">
+        <b>Chương 5 - Ghép nối với thế giới thực (Cảm biến, ADC/DAC, Cơ cấu chấp hành)</b><br>
+        15 câu hỏi xoay quanh ADC, Cách ly quang, Joystick và các phương pháp Polling/Interrupt/DMA.<br>
+        <i>Bao gồm giải thích "Domain Knowledge" cực kỳ chi tiết.</i>
+    </p>
+
+    <div id="quiz-form"></div>
+
+    <button type="button" class="btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Hiển thị Kiến thức mở rộng</button>
+
+    <div id="result-box" class="result-container">
+        <h2>Kết Quả Của Bạn</h2>
+        <div class="result-score" id="score-display">0/15</div>
+        <p id="score-message" style="font-size: 1.2rem; font-weight: 500;"></p>
+        <button class="btn-submit" style="width: auto; margin: 1.5rem auto 0; padding: 0.8rem 2.5rem;" onclick="location.reload()">Làm lại bài này</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Trong sơ đồ tổng quát của một hệ thống điều khiển nhúng, Cảm biến (Sensor) và Cơ cấu chấp hành (Actuator) đóng vai trò gì?",
+            options: [
+                "A. Cảm biến là thiết bị xử lý số liệu (CPU), còn Cơ cấu chấp hành là nguồn điện.",
+                "B. Cảm biến biến đổi tín hiệu điện thành đại lượng vật lý; Cơ cấu chấp hành biến đại lượng vật lý thành tín hiệu điện.",
+                "C. Cảm biến nhận thông tin từ thế giới thực (nhiệt độ, độ ẩm) biến thành tín hiệu điện báo về cho MCU; Cơ cấu chấp hành (động cơ, van) nhận lệnh từ MCU để tác động ngược lại môi trường.",
+                "D. Cảm biến và Cơ cấu chấp hành là hai tên gọi khác nhau của màn hình LCD."
+            ],
+            correct: 2,
+            domain: "Hệ thống nhúng luôn có 3 phần: Input - Xử lý - Output. Mạch đo nhiệt độ ấp trứng là ví dụ. Cảm biến nhiệt (LM35 hoặc DHT11) làm Input, cảm nhận thế giới thực và xuất ra mức điện áp nhỏ. MCU đọc điện áp đó, tính toán và quyết định xuất tín hiệu ra Output cho Cơ cấu chấp hành (Actuator) như quạt hoặc đèn sưởi công suất lớn để thay đổi môi trường."
+        },
+        {
+            q: "Công thức cơ bản của bộ biến đổi ADC và DAC là <code>U = U_ref * (X / 2^n)</code>. Thông số <code>U_ref</code> mang ý nghĩa gì?",
+            options: [
+                "A. Điện trở tương đương của bộ cảm biến.",
+                "B. Điện áp tham chiếu (Reference Voltage), là giới hạn thang đo tối đa của mạch ADC/DAC do phần cứng quyết định.",
+                "C. Tần số lấy mẫu tối đa của mạch tính bằng Hertz.",
+                "D. Dung lượng bộ nhớ đệm RAM dành cho ADC."
+            ],
+            correct: 1,
+            domain: "<code>U_ref</code> cực kỳ quan trọng. Giả sử bạn dùng STM32 có ADC 12-bit ($2^{12} = 4096$) và cấp <code>U_ref = 3.3V</code>. Nếu cảm biến đo được 3.3V, ADC trả về số 4095. Nếu đo được 0V, trả về 0. Nếu bạn đo một tín hiệu lớn hơn 3.3V (ví dụ 5V), ADC vẫn sẽ chỉ trả về 4095 (bị bão hòa/cắt xén). Thậm chí nếu quá áp, ADC có thể bị cháy hỏng."
+        },
+        {
+            q: "Có nhiều phương pháp chế tạo bộ biến đổi ADC. Phương pháp ADC nào cho TỐC ĐỘ chuyển đổi siêu nhanh nhưng lại cồng kềnh vì tốn quá nhiều bộ so sánh phần cứng?",
+            options: [
+                "A. ADC Tích phân hai sườn dốc (Dual-slope integration).",
+                "B. ADC Flash (Flash ADC).",
+                "C. ADC Xấp xỉ liên tiếp (Successive Approximation Register - SAR).",
+                "D. Mạch thang điện trở R-2R ladder."
+            ],
+            correct: 1,
+            domain: "Flash ADC là ông vua tốc độ. Nó hoạt động giống như một chiếc thước đo dài gồm hàng ngàn mắt lưới (bộ so sánh - Comparator) xếp song song nhau. Điện áp đưa vào một phát là tất cả các bộ so sánh cùng hoạt động ngay lập tức (trong 1 chu kỳ clock). Tuy nhiên, để làm ADC 10-bit, nó cần tới $2^{10} - 1 = 1023$ bộ so sánh, làm cho chip trở nên khổng lồ, tỏa nhiệt nhiều và rất đắt tiền."
+        },
+        {
+            q: "Trong vi điều khiển họ STM32, phương pháp biến đổi ADC nào được tích hợp phổ biến nhất vì đạt được sự cân bằng hoàn hảo giữa Tốc độ và Độ nhỏ gọn phần cứng?",
+            options: [
+                "A. Flash ADC.",
+                "B. ADC Xấp xỉ liên tiếp (SAR - Successive Approximation).",
+                "C. ADC Sigma-Delta.",
+                "D. ADC đếm dốc đơn (Single-ramp)."
+            ],
+            correct: 1,
+            domain: "ADC Xấp xỉ liên tiếp (SAR) hoạt động giống như trò chơi 'Đoán số' thông minh. Với ADC 12-bit, nó chỉ cần 1 bộ so sánh và 1 thanh ghi. Nó đoán bit cao nhất trước (VD: Lớn hay nhỏ hơn một nửa?). Đoán đúng/sai nó tiếp tục chia đôi khoảng tìm kiếm. Nhờ vậy, để tìm ra kết quả 12-bit, nó chỉ mất đúng 12 hoặc 15 chu kỳ clock (rất nhanh) mà diện tích silicon cực kỳ nhỏ, do đó SAR là chuẩn mực của Microcontroller."
+        },
+        {
+            q: "Nhìn vào sơ đồ khối cấu tạo của quá trình đọc tín hiệu tương tự, trước khi điện áp thực sự đi vào mạch chuyển đổi ADC, nó phải đi qua một khối tên là S&H (Sample and Hold - Lấy mẫu và giữ). Khối này dùng để làm gì?",
+            options: [
+                "A. Tăng điện áp tín hiệu lên mức nguy hiểm.",
+                "B. Đóng băng (giữ) mức điện áp tín hiệu đứng im cố định trong suốt quá trình ADC đang tính toán, tránh bị sai số do tín hiệu biến thiên liên tục.",
+                "C. Mã hóa tín hiệu thành mã Morse.",
+                "D. Lọc bỏ hoàn toàn dòng điện 1 chiều."
+            ],
+            correct: 1,
+            domain: "Bộ Sample and Hold (Lấy mẫu và Giữ) bản chất là một công tắc điện tử và 1 tụ điện rất nhỏ. Khi công tắc đóng, tụ nạp điện bằng đúng điện áp cảm biến (Sample). Khi công tắc mở, tụ xả cực chậm, giữ nguyên mức điện áp đó (Hold) đưa vào cho SAR ADC tính toán (mất khoảng vài micro giây). Nếu không 'đóng băng' lại, sóng âm thanh dao động liên tục sẽ làm ADC đang tính nửa chừng bị sai lệch kết quả."
+        },
+        {
+            q: "Khi vi điều khiển (MCU) cần điều khiển một thiết bị công suất cao sử dụng điện lưới 220V (như máy bơm nước, bóng đèn sưởi), kỹ sư bắt buộc phải dùng phương pháp bảo vệ nào để MCU không bị 'treo' hoặc cháy nổ do nhiễu/điện áp ngược?",
+            options: [
+                "A. Nối song song thêm nhiều tụ điện để hấp thụ điện 220V.",
+                "B. Dùng giải pháp Cách ly (Isolation) bằng Relay kết hợp với Optocoupler (Cách ly quang).",
+                "C. Hạ điện áp máy bơm xuống còn 5V để dùng chung với MCU.",
+                "D. Gắn tản nhiệt thật lớn cho MCU."
+            ],
+            correct: 1,
+            domain: "Động cơ 220V khi khởi động/dừng sinh ra tia lửa điện và nhiễu sóng điện từ cực mạnh (EMI) dội ngược về nguồn. Thậm chí nếu rò rỉ điện 220V, CPU sẽ lập tức bốc cháy. Cách ly quang (Optocoupler) truyền lệnh điều khiển bằng 'Ánh sáng' bên trong vỏ nhựa, cắt đứt 100% sự liên kết điện học giữa khu vực 3.3V (Não bộ MCU) và khu vực 220V (Cơ bắp động cơ). Relay là cánh tay cơ bắp nhận lệnh từ Opto để đóng mạch 220V."
+        },
+        {
+            q: "Trong bài thực hành ghép nối Analog Joystick (như tay cầm PS2), bản chất của Joystick là thiết bị linh kiện điện tử nào?",
+            options: [
+                "A. Một hệ thống Camera thu nhỏ theo dõi ngón tay.",
+                "B. Hai biến trở (Potentiometer) nối với 2 trục cơ học X và Y.",
+                "C. Hàng chục nút bấm siêu nhỏ xếp cạnh nhau.",
+                "D. Con quay hồi chuyển 3 trục (Gyroscope)."
+            ],
+            correct: 1,
+            domain: "Bản thân Joystick Analog gồm 2 biến trở (chiết áp) khoảng 10k Ohm đặt vuông góc nhau (trục X và trục Y). Cần gạt bằng nhựa ở giữa nối với các chổi quét của biến trở. Khi gạt cần, điện trở thay đổi làm phân áp (Voltage divider) thay đổi. Vi điều khiển đọc mức điện áp xuất ra từ chân X và Y bằng 2 kênh ADC, từ đó nội suy ngược ra được vị trí góc nghiêng của cần gạt (từ 0 đến 4095)."
+        },
+        {
+            q: "Khi sử dụng hàm <code>HAL_ADC_PollForConversion()</code> (Phương pháp Hỏi vòng - Polling) để đọc cảm biến trên STM32, chuyện gì sẽ xảy ra với CPU trong quá trình chờ ADC đong đếm tín hiệu?",
+            options: [
+                "A. CPU sẽ chuyển sang trạng thái ngủ (Sleep) tiết kiệm pin.",
+                "B. Hàm này là một hàm Blocking, CPU sẽ bị 'treo' (ngồi im hỏi vòng lặp liên tục) cho đến khi mạch phần cứng ADC làm xong nhiệm vụ.",
+                "C. CPU sẽ song song vừa xử lý ADC vừa chạy thuật toán AI.",
+                "D. CPU tự động gửi dữ liệu sang màn hình LCD."
+            ],
+            correct: 1,
+            domain: "Polling là cách lập trình dễ viết nhất (chỉ cần vài dòng code) nhưng 'ngu ngốc' nhất đối với vi điều khiển tốc độ cao. Hàm Poll (Blocking) chứa một vòng lặp `while()` liên tục kiểm tra cờ (Flag) báo hiệu ADC đo xong chưa. Nếu mạch ADC tốn 10 micro-giây để đo, CPU 180MHz sẽ lãng phí chạy hàng ngàn lệnh vô ích chỉ để... chờ. Do đó, Polling ít khi dùng trong dự án lớn."
+        },
+        {
+            q: "Để khắc phục nhược điểm của Polling, ta dùng hàm <code>HAL_ADC_Start_IT()</code> (Phương pháp Ngắt - Interrupt). Tuy CPU không phải chờ, nhưng nhược điểm mới của chế độ Ngắt là gì khi phải lấy mẫu liên tục tín hiệu âm thanh tốc độ cao (ví dụ 44.1kHz)?",
+            options: [
+                "A. Chế độ Ngắt chỉ có thể đo được số nguyên, không đo được số thực.",
+                "B. Mỗi lần chuyển đổi xong 1 mẫu, CPU lại bị ngắt 1 lần. Việc chuyển đổi ngữ cảnh (Context switch) ra/vào hàm ngắt 44 nghìn lần/giây sẽ 'nuốt chửng' toàn bộ sức mạnh CPU.",
+                "C. Bộ ADC sẽ tự động bị hỏng vì gọi quá nhiều.",
+                "D. Interrupt sẽ vô tình reset toàn bộ hệ thống."
+            ],
+            correct: 1,
+            domain: "Ngắt (Interrupt) rất hiệu quả với các sự kiện lâu lâu mới xảy ra (bấm nút). Nhưng nếu dùng ADC đọc giọng nói (44,100 mẫu/giây), ADC sẽ kích hoạt 44,100 cái Ngắt vào CPU mỗi giây. Mỗi lần ngắt, CPU phải lưu trạng thái hiện tại (Push stack), nhảy vào <code>ADC_IRQHandler</code> lấy đúng 1 byte ra, rồi phục hồi trạng thái (Pop stack). Overhead (Chi phí quản lý ngắt) này lớn đến mức CPU không còn thời gian để tính toán hay làm việc khác."
+        },
+        {
+            q: "Giải pháp vào/ra dữ liệu ADC tuyệt đỉnh nhất, giải phóng 100% gánh nặng cho CPU là sử dụng công nghệ DMA (Direct Memory Access). DMAC (Bộ điều khiển DMA) có đặc điểm hoạt động ra sao?",
+            options: [
+                "A. DMAC là một đoạn code C cực kỳ tối ưu chạy trên CPU.",
+                "B. DMAC là một vi xử lý đồ họa (GPU) chuyên dụng.",
+                "C. DMAC là phần cứng độc lập (một 'người vận chuyển'). Khi ADC có dữ liệu, DMAC tự động xúc dữ liệu từ thanh ghi ADC xúc thẳng vào biến mảng trong RAM mà không cần gọi CPU.",
+                "D. DMAC kết nối vi điều khiển với Internet để tính toán đám mây."
+            ],
+            correct: 2,
+            domain: "Khi cấu hình <code>HAL_ADC_Start_DMA()</code>, bạn giao cho DMAC (Controller) một mảng Buffer. Sau đó CPU đi chơi (hoặc sleep). Mạch phần cứng ADC cứ đo xong 1 mẫu, nó nháy mắt cho phần cứng DMAC. DMAC tự động lấy mẫu đó cất vào RAM. Chỉ khi nào cất ĐẦY mảng Buffer đó (hàng ngàn mẫu), DMAC mới gõ cửa báo CPU: 'Tôi đã lấy xong kho dữ liệu, anh vào xử lý đi!'. Hiệu suất CPU tăng lên đột biến."
+        },
+        {
+            q: "Khi cấu hình DMA, chế độ 'Circular Mode' (Bộ đệm vòng) được sử dụng nhằm mục đích gì trong truyền nhận luồng dữ liệu liên tục (như xử lý âm thanh)?",
+            options: [
+                "A. Dữ liệu sẽ chạy theo hình xoắn ốc bên trong nhân CPU.",
+                "B. Khi DMA chép dữ liệu đến cuối mảng (Buffer), nó tự động vòng lại chép đè từ vị trí đầu tiên của mảng, tạo thành một vòng lặp vĩnh cửu không bao giờ ngừng.",
+                "C. Gửi dữ liệu ra màn hình LCD hiển thị hình tròn.",
+                "D. Tạo ra độ trễ 1 phút cho thiết bị."
+            ],
+            correct: 1,
+            domain: "Chế độ Circular (Ring Buffer) giống như băng chuyền hành lý ở sân bay. Thay vì cấu hình DMA chạy 1 lần rồi chết (Normal mode), Circular Mode cho phép DMA cứ đổ đầy mảng từ index 0 đến N, rồi lại tự quay về index 0 đổ tiếp. Điều này đảm bảo dữ liệu thời gian thực từ ADC chảy vào RAM như một dòng suối liên tục mà không có khoảnh khắc nào bị mất tín hiệu (lossless)."
+        },
+        {
+            q: "Kết hợp với Circular Mode, người ta thường bật 2 ngắt của DMA là 'Half Full Interrupt' (Đầy một nửa) và 'Full Interrupt' (Đầy hoàn toàn) - kỹ thuật Ping-Pong Buffer. Mục đích của việc này là gì?",
+            options: [
+                "A. Báo hiệu pin yếu.",
+                "B. Khi mảng Đầy một nửa, DMA gọi CPU vào xử lý nửa mảng đầu; trong lúc đó DMA tiếp tục thầm lặng ghi dữ liệu mới vào nửa mảng sau, giúp dòng dữ liệu không bị đứt đoạn.",
+                "C. Ngắt mảng ra làm 2 mảng nhỏ để gửi qua Wi-Fi nhanh hơn.",
+                "D. Làm cho tốc độ lấy mẫu ADC nhanh gấp đôi."
+            ],
+            correct: 1,
+            domain: "Đây là kỹ thuật Ping-Pong Buffer kinh điển trong xử lý tín hiệu số (DSP). Trò chơi là: DMA đổ dữ liệu vào nửa đầu Buffer. Khi được nửa, DMA ném cờ 'Half Full'. CPU nhảy vào lấy dữ liệu nửa đầu đem đi tính toán Fourier (FFT). Cùng lúc đó ở dưới nền, DMA không dừng lại mà tiếp tục đổ dữ liệu vào nửa sau (Ping-Pong). Chờ CPU tính xong thì nửa sau cũng Đầy. Không có một micro-giây nào bị lãng phí hay mất mẫu."
+        },
+        {
+            q: "Để đọc giá trị Joystick 2 trục (X và Y), vi điều khiển cần đọc từ 2 kênh ADC khác nhau (ví dụ IN13 và IN5). Khi dùng DMA, làm thế nào DMA biết cất đúng giá trị X vào biến X, giá trị Y vào biến Y?",
+            options: [
+                "A. Phải dùng 2 CPU khác nhau để chạy.",
+                "B. STM32 tự động gửi tên biến qua cổng USB.",
+                "C. STM32 hỗ trợ cấu hình Scan Mode; phần cứng ADC tự động quét luân phiên Kênh X rồi Kênh Y, và DMA cũng tự động cất luân phiên thành mảng: [X, Y, X, Y...].",
+                "D. Không thể đọc 2 kênh ADC cùng lúc, phải mua IC rời."
+            ],
+            correct: 2,
+            domain: "Chức năng Scan Mode trên các vi điều khiển cao cấp như STM32 giải quyết bài toán đọc nhiều Cảm biến. Bạn cấu hình 'Rank 1 là Kênh 13, Rank 2 là Kênh 5'. Khi kích hoạt, phần cứng ADC tự động lấy mẫu kênh 13, DMA bê vào ô nhớ 0. Rồi ADC tự chuyển qua lấy mẫu kênh 5, DMA bê vào ô nhớ 1. Chu trình cứ lặp lại. Cuối cùng, mảng RAM của bạn chứa chuỗi [X1, Y1, X2, Y2...]."
+        },
+        {
+            q: "Trong quá trình thiết kế hệ thống đọc Joystick điều khiển Robot, nếu bạn chỉ cần gửi dữ liệu vị trí 20 lần mỗi giây (20 Hz) về máy tính, phương pháp vào/ra nào là hợp lý và dễ cài đặt nhất?",
+            options: [
+                "A. Bắt buộc dùng DMA Circular Mode Ping-Pong.",
+                "B. Dùng Timer tạo ngắt định kỳ 50ms, bên trong hàm ngắt gọi `HAL_ADC_Start()` và Polling lấy giá trị.",
+                "C. Ép CPU chạy vòng lặp Polling liên tục với tốc độ 180MHz.",
+                "D. Dùng mạng Neural Network để dự đoán vị trí."
+            ],
+            correct: 1,
+            domain: "Việc chọn Polling, Interrupt hay DMA phụ thuộc vào bài toán. 20 Hz (50 mili-giây/lần) là một tốc độ RẤT RẤT CHẬM đối với CPU 180MHz. Do đó, việc cấu hình DMA phức tạp là không cần thiết và overkill (làm quá). Lựa chọn kỹ thuật khôn ngoan nhất là dùng Timer sinh ngắt mỗi 50ms, bên trong ngắt gọi hàm ADC đọc nhanh rồi xuất UART gửi về PC. Giữ cho code đơn giản, dễ bảo trì."
+        },
+        {
+            q: "Điều gì KHÔNG thể là một Ứng dụng đầu ra (Cơ cấu chấp hành - Actuator) của Vi điều khiển trong các dự án IoT Công nghiệp?",
+            options: [
+                "A. Gửi lệnh kích hoạt Rơ-le (Relay) để bật máy sấy nhiệt.",
+                "B. Dùng mạch PWM (Điều rộng xung) để điều khiển tốc độ của Động cơ băng chuyền.",
+                "C. Thay đổi giá trị thanh ghi nội bộ mà không xuất tín hiệu gì ra các chân phần cứng bên ngoài.",
+                "D. Phát âm thanh cảnh báo qua loa Buzzer công suất lớn."
+            ],
+            correct: 2,
+            domain: "Mục đích cuối cùng của Hệ nhúng và IoT là tương tác với Thế giới Vật lý (Physical World). Nếu một chương trình chỉ thay đổi thanh ghi trong RAM mà không có tác động nào ra môi trường (như qua chân GPIO điều khiển đèn, còi, màn hình hiển thị, động cơ hay gửi tín hiệu ra mạng LAN), thì nó không phải là Cơ cấu chấp hành."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIndex) => {
+            const isCorrect = (optIndex === q.correct);
+            optionsHtml += `
+                <li class="option-item">
+                    <input type="radio" name="q${index}" id="q${index}-opt${optIndex}" value="${optIndex}" data-is-correct="${isCorrect}">
+                    <label class="option-label" for="q${index}-opt${optIndex}">${opt}</label>
+                </li>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3 class="question-title">Câu ${index + 1}: ${q.q}</h3>
+            <ul class="options-list">
+                ${optionsHtml}
+            </ul>
+            <div class="feedback-area">
+                <div class="status-badge"></div>
+                <div class="domain-knowledge">
+                    <strong>💡 Kiến thức mở rộng (Domain Knowledge)</strong>
+                    <span>${q.domain}</span>
+                </div>
+            </div>
+        `;
+        quizForm.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = card.querySelector(`input[name="q${index}"]:checked`);
+            
+            card.classList.remove('answered', 'correct', 'wrong');
+
+            if (!selected) {
+                allAnswered = false;
+            } else {
+                card.classList.add('answered');
+                const feedbackArea = card.querySelector('.feedback-area');
+                const badge = card.querySelector('.status-badge');
+                
+                feedbackArea.style.display = 'block';
+
+                if (parseInt(selected.value) === q.correct) {
+                    card.classList.add('correct');
+                    badge.className = 'status-badge correct-badge';
+                    badge.innerHTML = '✅ Lựa chọn Chính xác';
+                    score++;
+                } else {
+                    card.classList.add('wrong');
+                    badge.className = 'status-badge wrong-badge';
+                    badge.innerHTML = '❌ Lựa chọn Sai';
+                }
+            }
+            
+            const inputs = card.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+        });
+
+        const resultBox = document.getElementById('result-box');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Tuy nhiên hệ thống vẫn sẽ chấm các câu bạn đã điền và hiển thị kiến thức mở rộng.");
+        }
+
+        resultBox.style.display = 'block';
+        submitBtn.style.display = 'none';
+        scoreDisplay.textContent = `${score}/${questions.length}`;
+
+        const percentage = score / questions.length;
+        if (percentage === 1) {
+            scoreMessage.textContent = "Xuất sắc! Bạn đã hiểu rất sâu về giao tiếp Analog và công nghệ DMA tối ưu hệ thống.";
+            scoreMessage.style.color = "var(--correct-text)";
+        } else if (percentage >= 0.7) {
+            scoreMessage.textContent = "Khá tốt! Bạn đã nắm vững các mạch cơ bản nhưng hãy chú ý kỹ hơn phần DMA và Interrupt nhé.";
+            scoreMessage.style.color = "var(--primary-hover)";
+        } else {
+            scoreMessage.textContent = "Kiến thức về ADC và Tối ưu hóa hiệu năng (DMA/Interrupt) rất quan trọng, hãy xem kỹ phần giải thích nhé!";
+            scoreMessage.style.color = "var(--wrong-text)";
+        }
+
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hệ nhúng - Chương 2</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --domain-bg: #eff6ff;
+            --domain-border: #bfdbfe;
+            --domain-text: #1e3a8a;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--border-color);
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .nav-link.inactive {
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+
+        .nav-link.inactive:hover {
+            background: #dbeafe;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-item input[type="radio"]:checked + .option-label {
+            border-color: var(--primary);
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .question-card.answered.correct .option-item input[type="radio"]:checked + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .question-card.answered.wrong .option-item input[type="radio"]:checked + .option-label {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .question-card.answered .option-item input[type="radio"][data-is-correct="true"] + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            border-width: 2px;
+        }
+        
+        .feedback-area {
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .correct-badge { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+        .wrong-badge { background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+        .domain-knowledge {
+            background: var(--domain-bg);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 4px 8px 8px 4px;
+            color: var(--domain-text);
+            line-height: 1.6;
+        }
+
+        .domain-knowledge strong {
+            color: #1e40af;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 3px solid var(--primary);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 0px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="trac_nghiem.html" class="nav-link inactive">📚 Chương 1 - Tổng hợp</a>
+        <a href="trac_nghiem_chap2.html" class="nav-link active">🔬 Chương 2 - Phần cứng</a>
+        <a href="trac_nghiem_chap3.html" class="nav-link inactive">⚡ Chương 3 - ARM Cortex-M4</a>
+    </div>
+
+    <h1>Kiểm tra chuyên sâu: Hệ Nhúng</h1>
+    <p class="subtitle">
+        <b>Chương 2 - Tổ chức phần cứng hệ nhúng</b><br>
+        15 câu hỏi đi sâu vào Linh kiện, Mạch tích hợp, Thiết bị đo lường & Tổ chức cơ bản.<br>
+        <i>Bao gồm giải thích "Domain Knowledge" chi tiết cho từng câu.</i>
+    </p>
+
+    <div id="quiz-form"></div>
+
+    <button type="button" class="btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Hiển thị Kiến thức mở rộng</button>
+
+    <div id="result-box" class="result-container">
+        <h2>Kết Quả Của Bạn</h2>
+        <div class="result-score" id="score-display">0/15</div>
+        <p id="score-message" style="font-size: 1.2rem; font-weight: 500;"></p>
+        <button class="btn-submit" style="width: auto; margin: 1.5rem auto 0; padding: 0.8rem 2.5rem;" onclick="location.reload()">Làm lại bài này</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Trong hệ thống nhúng, tụ điện (Capacitors) có chức năng cơ bản là gì trong việc xử lý tín hiệu và năng lượng?",
+            options: [
+                "A. Tạo ra điện áp một chiều liên tục không bao giờ suy giảm.",
+                "B. Tích (charging) và phóng (discharging) năng lượng điện trường.",
+                "C. Chỉ cho phép dòng điện chạy qua theo một chiều duy nhất.",
+                "D. Biến đổi dòng điện xoay chiều thành dòng điện một chiều."
+            ],
+            correct: 1,
+            domain: "Tụ điện là linh kiện thụ động có khả năng lưu trữ năng lượng dưới dạng điện trường. Quá trình nạp (tích) và xả (phóng) được ứng dụng cực kỳ rộng rãi: dùng để lọc nhiễu tần số cao, làm phẳng điện áp trong mạch nguồn ổn áp, hoặc kết hợp với điện trở tạo hằng số thời gian RC (tạo trễ) trong các mạch Reset."
+        },
+        {
+            q: "Diode hoạt động ở chế độ Thông (cho dòng điện đi qua) khi điều kiện điện áp nào sau đây thỏa mãn?",
+            options: [
+                "A. Điện áp Anode lớn hơn điện áp Cathode (UA > UK).",
+                "B. Điện áp Anode nhỏ hơn hoặc bằng điện áp Cathode (UA <= UK).",
+                "C. Điện áp ở hai đầu Diode hoàn toàn bằng nhau (UA = UK = 0).",
+                "D. Cấp một nguồn điện xoay chiều AC liên tục."
+            ],
+            correct: 0,
+            domain: "Diode là linh kiện bán dẫn có tính phân cực, chức năng chính là van một chiều, chỉ cho phép dòng điện đi từ Anode (A) đến Cathode (K). Khi UA > UK, diode phân cực thuận và cho dòng đi qua (IAK > 0). Khi UA <= UK, nó tắt (IAK = 0). Ứng dụng phổ biến là: cầu chỉnh lưu (bridge rectifier), LED (diode phát quang), hoặc bảo vệ ngược cực."
+        },
+        {
+            q: "Bộ tạo dao động (Crystal / Thạch anh) đóng vai trò gì không thể thiếu trong vi điều khiển?",
+            options: [
+                "A. Cung cấp nguồn điện ổn định 5V cho CPU.",
+                "B. Ghi nhớ các chương trình phần mềm (firmware) để CPU đọc.",
+                "C. Tạo dao động với tần số ổn định, đưa vào mạch tạo xung nhịp (clock) để CPU hoạt động.",
+                "D. Giảm nhiệt độ cho con chip khi nó chạy ở tốc độ cao."
+            ],
+            correct: 2,
+            domain: "Mọi vi điều khiển (CPU) đều là các hệ thống logic đồng bộ, nghĩa là chúng cần một xung nhịp (clock) đều đặn để thực hiện lần lượt các lệnh theo nhịp điệu đó. Thạch anh (Crystal) cung cấp một tần số dao động cực kỳ chính xác (vd 8MHz, 11.0592MHz), rất quan trọng cho việc định thời chuẩn xác, giao tiếp UART hay chạy các chức năng thời gian thực."
+        },
+        {
+            q: "Thiết bị đo lường nào chuyên dùng để hiển thị trực quan dạng sóng của tín hiệu điện theo thời gian thực?",
+            options: [
+                "A. Đồng hồ vạn năng (Multimeter).",
+                "B. Mỏ hàn (Soldering iron).",
+                "C. Bộ tạo nguồn chuẩn (Power supply).",
+                "D. Máy hiện sóng (Oscilloscope)."
+            ],
+            correct: 3,
+            domain: "Oscilloscope cho phép quan sát sự biến đổi của tín hiệu (waveforms) trên màn hình (đồ thị điện áp theo thời gian). Thiết bị này rất cần thiết khi debug các giao thức truyền thông như SPI/I2C để xem dữ liệu nhị phân gửi đi có bị méo hay sai lệch thời gian không. Thông số kỹ thuật quan trọng của máy hiện sóng là băng thông (bandwidth, ví dụ 100MHz) và tốc độ lấy mẫu (GSs - giga samples per second)."
+        },
+        {
+            q: "Mạch Reset trong hệ thống nhúng hoạt động dựa trên nguyên lý ép điện áp tại chân Reset giữ ở một mức logic ổn định trong khoảng thời gian khởi động (T_reset). Linh kiện nào thường đảm nhiệm việc tạo ra khoảng thời gian trễ này?",
+            options: [
+                "A. Tụ điện (Capacitor).",
+                "B. Cuộn cảm (Inductor).",
+                "C. Cảm biến ánh sáng (Light sensor).",
+                "D. Rơ-le (Relay)."
+            ],
+            correct: 0,
+            domain: "Nguyên lý Power-on Reset: Khi mạch vừa được cấp nguồn, điện áp nguồn chưa ổn định ngay lập tức. Mạch Reset sử dụng quá trình nạp điện từ từ của Tụ điện (kết hợp với điện trở) để tạo ra một khoảng thời gian trễ T_reset. Trong thời gian này, chân Reset bị giữ ở mức logic tác động, ép CPU phải khởi tạo lại cấu hình mặc định (con trỏ lệnh PC chỉ về Reset Vector) một cách an toàn nhất."
+        },
+        {
+            q: "IC ổn áp thông dụng như 7805 hoặc LM317 có tác dụng gì trong mạch nguồn (Power Source) của hệ thống nhúng?",
+            options: [
+                "A. Ngăn chặn dòng điện đi ngược từ mạch về nguồn.",
+                "B. Tạo ra điện áp đầu ra ổn định bất chấp sự thay đổi của điện áp đầu vào.",
+                "C. Chuyển đổi tín hiệu Analog thành Digital.",
+                "D. Khuếch đại âm thanh cho hệ thống Buzzer."
+            ],
+            correct: 1,
+            domain: "Hầu hết các linh kiện logic (như CPU, bộ nhớ, cảm biến) yêu cầu một mức điện áp tĩnh cực kỳ chính xác (như 3.3V hoặc 5.0V) để không bị hỏng hóc hoặc chạy sai. Các IC ổn áp (Linear Regulator) như họ 78xx (7805 cho 5V, 7809 cho 9V) dùng để ghim cứng mức điện áp này. Dù nguồn cấp (như Adapter hay Pin) có sụt áp hay nhiễu, đầu ra của IC ổn áp vẫn luôn bằng phẳng."
+        },
+        {
+            q: "Trong quá trình ghép nối nút bấm (Button) cơ học, hiện tượng 'nảy phím' (bouncing) là gì?",
+            options: [
+                "A. Nút bấm tự động bật lại do lò xo quá mạnh.",
+                "B. Vi điều khiển bị đứng máy khi người dùng nhấn nút quá lâu.",
+                "C. Tín hiệu điện bị dao động liên tục (đóng/cắt nhiều lần) trong khoảng thời gian rất ngắn trước khi ổn định.",
+                "D. Khả năng đàn hồi của phím nhấn bị mất đi sau nhiều lần sử dụng."
+            ],
+            correct: 2,
+            domain: "Mọi nút nhấn cơ học đều cấu tạo từ các lá kim loại. Khi ta bấm nút, các tiếp điểm kim loại va đập vào nhau và tạo ra những rung động vi mô. Thay vì chỉ có 1 xung thay đổi từ 0 lên 1, MCU với tốc độ hàng triệu lệnh/giây sẽ đọc được hàng chục xung nhiễu li ti (nảy phím) và hiểu lầm ta đã bấm nút nhiều lần. Để chống nảy (debouncing), ta dùng phần cứng (mạch lọc RC) hoặc phần mềm (tạo hàm delay nhỏ 10-20ms chờ tín hiệu ổn định)."
+        },
+        {
+            q: "LED 7 thanh (7-segment LED) có hai loại cơ bản dựa trên cách nối chung các chân. Đó là những loại nào?",
+            options: [
+                "A. Anode Common (Anot chung) và Cathode Common (Catot chung).",
+                "B. Serial Common và Parallel Common.",
+                "C. Digital Common và Analog Common.",
+                "D. BCD Common và HEX Common."
+            ],
+            correct: 0,
+            domain: "LED 7 thanh bản chất là 8 con LED đơn (kể cả dấu chấm thập phân dp) ghép lại thành hình số 8. Để giảm số dây dẫn, người ta nối chung 1 cực của tất cả LED lại. <br>- <b>Anot chung (AC):</b> Nối chung 8 cực dương lên VCC, MCU sẽ kéo chân tín hiệu cực âm xuống mức thấp (GND/0) để LED sáng.<br>- <b>Catot chung (CC):</b> Nối chung 8 cực âm xuống GND, MCU phải xuất mức cao (VCC/1) vào cực dương để sáng."
+        },
+        {
+            q: "Giao thức truyền thông SPI (Serial Peripheral Interface) sử dụng tối thiểu 4 đường tín hiệu chính. Đường tín hiệu nào dưới đây là KHÔNG chính xác?",
+            options: [
+                "A. MOSI (Master Out Slave In).",
+                "B. MISO (Master In Slave Out).",
+                "C. TXD (Transmit Data).",
+                "D. SCK (Serial Clock)."
+            ],
+            correct: 2,
+            domain: "TXD là chân truyền dữ liệu của giao thức UART/RS232, không thuộc SPI. <b>SPI</b> là chuẩn giao tiếp nội bộ tốc độ cao, đồng bộ, phân chia rõ Master/Slave. Master tự cung cấp xung nhịp qua chân SCK. MOSI và MISO dùng để trao đổi dữ liệu hai chiều cùng lúc (Full Duplex). Ngoài ra còn có chân SS (Slave Select) để Master chỉ định chính xác thiết bị Slave nào sẽ giao tiếp."
+        },
+        {
+            q: "Cổng giao tiếp USB (Universal Serial Bus) tiêu chuẩn có các chân tín hiệu cơ bản nào giúp nó vừa cấp nguồn vừa truyền dữ liệu ổn định?",
+            options: [
+                "A. VCC, GND, TX, RX.",
+                "B. VBUS (+5V), D- (Data-), D+ (Data+), GND.",
+                "C. MOSI, MISO, SCK, SS.",
+                "D. SDA, SCL, VCC, GND."
+            ],
+            correct: 1,
+            domain: "USB tiêu chuẩn có 4 chân. Ngoài 2 chân cấp nguồn là VBUS (5V) và GND, dữ liệu được truyền vi sai qua cặp dây D+ và D-. <b>Truyền tín hiệu vi sai (Differential signaling):</b> Tín hiệu gửi đi là độ chênh lệch điện áp giữa D+ và D-. Khi cáp USB bị nhiễu từ môi trường (như từ trường động cơ), nhiễu tác động đều lên cả hai dây, nên khi trừ điện áp cho nhau tại đầu thu, nhiễu sẽ bị triệt tiêu hoàn toàn. Nhờ vậy USB có tốc độ cao và cực kỳ chống nhiễu."
+        },
+        {
+            q: "Khi ghép nối hệ thống với các cảm biến vật lý (như cảm biến ánh sáng quang trở, núm xoay biến trở), tín hiệu thu được ở dạng biến thiên liên tục. Hệ thống nhúng sử dụng khối nào để đọc được giá trị này?",
+            options: [
+                "A. DAC (Analog to Digital Converter).",
+                "B. UART (Universal Asynchronous Receiver/Transmitter).",
+                "C. ADC (Analog to Digital Converter).",
+                "D. PWM (Pulse Width Modulation)."
+            ],
+            correct: 2,
+            domain: "MCU là máy tính kỹ thuật số, chỉ hiểu các con số rời rạc nhị phân (0 và 1). Trong khi đó, các đại lượng vật lý thực tế như ánh sáng quang trở là dạng tín hiệu Analog (thay đổi trơn tru, liên tục mọi giá trị điện áp). <b>Khối ADC (Analog-to-Digital)</b> giúp lấy mẫu điện áp và lượng tử hóa thành con số nhị phân (vd: điện áp từ 0-5V sẽ được ánh xạ thành dải số 0-1023 đối với ADC 10-bit)."
+        },
+        {
+            q: "Mỏ hàn (Soldering iron) và Breadboard là các công cụ (Construction tools) rất quan trọng. Sự khác biệt cơ bản về mục đích sử dụng của chúng là gì?",
+            options: [
+                "A. Cả hai đều dùng để hàn linh kiện vĩnh viễn lên mạch in (PCB).",
+                "B. Mỏ hàn dùng để lập trình phần mềm, Breadboard dùng để kết nối phần cứng.",
+                "C. Breadboard dùng để cắm thử nghiệm mạch điện nhanh chóng không cần hàn, Mỏ hàn dùng để kết nối cố định các linh kiện bằng chì.",
+                "D. Breadboard dùng để cấp nguồn cho hệ thống, Mỏ hàn dùng để kiểm tra thông mạch."
+            ],
+            correct: 2,
+            domain: "Trong quá trình R&D (Nghiên cứu & Phát triển), các kỹ sư thường cắm linh kiện vào lỗ của <b>Breadboard</b> (bo test mạch) để thiết kế thử nghiệm và dễ dàng rút ra cắm lại nều sai sót (prototyping). Khi sơ đồ mạch đã chạy đúng và hoàn hảo, họ mới thiết kế mạch in PCB và dùng <b>Mỏ hàn (Soldering iron)</b> để làm nóng chảy thiếc/chì hàn, cố định vĩnh viễn linh kiện lên board."
+        },
+        {
+            q: "Phần mềm Proteus có khả năng ứng dụng đắt giá nhất nào trong việc học tập và phát triển Hệ thống nhúng?",
+            options: [
+                "A. Trực tiếp biên dịch mã C thành file Hex cho mọi loại vi điều khiển.",
+                "B. Thiết kế mô phỏng sơ đồ nguyên lý mạch điện và cho phép nạp file Hex ảo để chạy thử firmware ngay trên phần mềm.",
+                "C. Thiết kế mạch in PCB và tự động gửi file sản xuất sang xưởng.",
+                "D. Vẽ thiết kế khung vỏ 3D cơ khí cho thiết bị nhúng."
+            ],
+            correct: 1,
+            domain: "<b>Proteus</b> nổi tiếng không chỉ là phần mềm vẽ sơ đồ điện thông thường (schematics). Điểm mạnh cốt lõi là công cụ mô phỏng động (Simulation). Bạn có thể lấy ảo một con chip vi điều khiển, kết nối với màn hình LCD, nút bấm. Sau đó, bạn đưa file firmware (.hex) đã lập trình vào chip, bấm nút Play, và mạch ảo trên màn hình máy tính sẽ chạy y hệt như đang cắm điện mạch thật! Giúp tiết kiệm chi phí và thời gian test lỗi."
+        },
+        {
+            q: "Việc sử dụng 'Cách ly quang học' (Opto-isolator / Optocoupler) trong mạch điện hệ nhúng nhằm mục đích bảo vệ lớn nhất là gì?",
+            options: [
+                "A. Cách ly điện áp cao hoặc nhiễu từ mạch ngoại vi (như relay, động cơ điện 220V) không làm cháy hỏng Vi điều khiển (MCU) nhạy cảm.",
+                "B. Tăng độ sáng cho các đèn báo hiệu trạng thái.",
+                "C. Khuếch đại tần số xung nhịp cho hệ trung tâm.",
+                "D. Đảm bảo dữ liệu truyền qua cổng USB không bị rò rỉ ánh sáng."
+            ],
+            correct: 0,
+            domain: "Cấu tạo của một IC cách ly quang (Optocoupler) gồm 1 đèn LED hồng ngoại và 1 Phototransistor (transistor quang) nằm kín trong một vỏ nhựa đen. Khi có tín hiệu điện, LED phát sáng kích hoạt transitor bên kia dẫn điện. Sự 'truyền thông tin bằng ánh sáng' này có nghĩa là KHÔNG CÓ sự liên kết vật lý bằng dây đồng giữa 2 phần mạch. Nếu phía động cơ ngoại vi bị đoản mạch hay điện cao áp đánh ngược, nó chỉ cháy cái bóng LED bên trong Opto, giữ an toàn tuyệt đối cho MCU bên phần mạch điều khiển."
+        },
+        {
+            q: "Rơ-le (Relay) là linh kiện điện cơ được sử dụng rất nhiều khi vi điều khiển cần điều khiển các thiết bị thực tế. Bản chất của Rơ-le là gì?",
+            options: [
+                "A. Một công tắc cơ điện được điều khiển đóng cắt gián tiếp bằng nam châm điện với dòng điện cực nhỏ từ vi điều khiển.",
+                "B. Một con chip vi xử lý chuyên tính toán thời gian thực.",
+                "C. Một loại tụ điện đặc biệt có khả năng chống phóng điện hồ quang.",
+                "D. Một biến trở dùng để thay đổi độ sáng bóng đèn."
+            ],
+            correct: 0,
+            domain: "Bản thân Vi điều khiển (MCU) rất yếu ớt về mặt dòng điện, chân I/O chỉ chịu được dòng nhỏ (10-20mA, 3.3V hoặc 5V), không thể cắm trực tiếp vào máy bơm nước hay bóng đèn 220V. <b>Relay</b> là giải pháp. Nó sử dụng dòng điện yếu từ MCU chạy qua một cuộn dây từ tính. Lực từ sinh ra hút thanh kim loại tiếp điểm, làm đóng mạnh mạch điện công suất lớn (220V). Relay vừa đóng vai trò khuếch đại dòng điện gián tiếp, vừa cách ly an toàn."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIndex) => {
+            const isCorrect = (optIndex === q.correct);
+            optionsHtml += `
+                <li class="option-item">
+                    <input type="radio" name="q${index}" id="q${index}-opt${optIndex}" value="${optIndex}" data-is-correct="${isCorrect}">
+                    <label class="option-label" for="q${index}-opt${optIndex}">${opt}</label>
+                </li>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3 class="question-title">Câu ${index + 1}: ${q.q}</h3>
+            <ul class="options-list">
+                ${optionsHtml}
+            </ul>
+            <div class="feedback-area">
+                <div class="status-badge"></div>
+                <div class="domain-knowledge">
+                    <strong>💡 Kiến thức mở rộng (Domain Knowledge)</strong>
+                    <span>${q.domain}</span>
+                </div>
+            </div>
+        `;
+        quizForm.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = card.querySelector(`input[name="q${index}"]:checked`);
+            
+            card.classList.remove('answered', 'correct', 'wrong');
+
+            if (!selected) {
+                allAnswered = false;
+            } else {
+                card.classList.add('answered');
+                const feedbackArea = card.querySelector('.feedback-area');
+                const badge = card.querySelector('.status-badge');
+                
+                feedbackArea.style.display = 'block';
+
+                if (parseInt(selected.value) === q.correct) {
+                    card.classList.add('correct');
+                    badge.className = 'status-badge correct-badge';
+                    badge.innerHTML = '✅ Lựa chọn Chính xác';
+                    score++;
+                } else {
+                    card.classList.add('wrong');
+                    badge.className = 'status-badge wrong-badge';
+                    badge.innerHTML = '❌ Lựa chọn Sai';
+                }
+            }
+            
+            const inputs = card.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+        });
+
+        const resultBox = document.getElementById('result-box');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Tuy nhiên hệ thống vẫn sẽ chấm các câu bạn đã điền và hiển thị kiến thức mở rộng.");
+        }
+
+        resultBox.style.display = 'block';
+        submitBtn.style.display = 'none';
+        scoreDisplay.textContent = `${score}/${questions.length}`;
+
+        const percentage = score / questions.length;
+        if (percentage === 1) {
+            scoreMessage.textContent = "Xuất sắc! Bạn đã nắm vững kiến thức lõi về phần cứng hệ nhúng.";
+            scoreMessage.style.color = "var(--correct-text)";
+        } else if (percentage >= 0.7) {
+            scoreMessage.textContent = "Rất tốt! Bạn hiểu bài khá chắc, hãy đọc kỹ phần giải thích (Domain knowledge) để hoàn thiện nhé.";
+            scoreMessage.style.color = "var(--primary)";
+        } else {
+            scoreMessage.textContent = "Bạn cần ôn tập lại chương mạch điện này kỹ hơn. Hãy đọc kỹ Domain Knowledge bên trên để hiểu bản chất nhé!";
+            scoreMessage.style.color = "var(--wrong-text)";
+        }
+
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

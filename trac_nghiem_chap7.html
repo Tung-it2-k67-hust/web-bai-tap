@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hệ nhúng - Chương 7</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --primary: #0ea5e9; /* Light Blue / Arduino Color */
+            --primary-hover: #0284c7;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --domain-bg: #f0f9ff;
+            --domain-border: #bae6fd;
+            --domain-text: #0369a1;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.4);
+        }
+
+        .nav-link.inactive {
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+
+        .nav-link.inactive:hover {
+            background: #e0f2fe;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-item input[type="radio"]:checked + .option-label {
+            border-color: var(--primary);
+            background: #f0f9ff;
+            font-weight: 600;
+        }
+
+        .question-card.answered.correct .option-item input[type="radio"]:checked + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .question-card.answered.wrong .option-item input[type="radio"]:checked + .option-label {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .question-card.answered .option-item input[type="radio"][data-is-correct="true"] + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            border-width: 2px;
+        }
+        
+        .feedback-area {
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .correct-badge { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+        .wrong-badge { background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+        .domain-knowledge {
+            background: var(--domain-bg);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 4px 8px 8px 4px;
+            color: var(--domain-text);
+            line-height: 1.6;
+        }
+
+        .domain-knowledge strong {
+            color: var(--primary-hover);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px rgba(14, 165, 233, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(14, 165, 233, 0.4);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 3px solid var(--primary);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 0px rgba(14, 165, 233, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="trac_nghiem.html" class="nav-link inactive">📚 C.1: Tổng hợp</a>
+        <a href="trac_nghiem_chap2.html" class="nav-link inactive">🔬 C.2: Phần cứng</a>
+        <a href="trac_nghiem_chap3.html" class="nav-link inactive">⚡ C.3: Cortex-M4</a>
+        <a href="trac_nghiem_chap4.html" class="nav-link inactive">📡 C.4: Truyền thông</a>
+        <a href="trac_nghiem_chap5.html" class="nav-link inactive">🌍 C.5: Thế giới thực</a>
+        <a href="trac_nghiem_chap6.html" class="nav-link inactive">⚙️ C.6: FreeRTOS & UI</a>
+        <a href="trac_nghiem_chap7.html" class="nav-link active">♾️ C.7: Arduino & ESP32</a>
+    </div>
+
+    <h1>Kiểm tra chuyên sâu: Hệ Nhúng</h1>
+    <p class="subtitle">
+        <b>Chương 7 - Hệ sinh thái Arduino và Vi điều khiển ESP32</b><br>
+        15 câu hỏi xoay quanh cách lập trình C++ tối giản, các lỗi Blocking Delay, Ngắt và ESP32.<br>
+        <i>Bao gồm giải thích "Domain Knowledge" so sánh STM32 và Arduino.</i>
+    </p>
+
+    <div id="quiz-form"></div>
+
+    <button type="button" class="btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Hiển thị Kiến thức mở rộng</button>
+
+    <div id="result-box" class="result-container">
+        <h2>Kết Quả Của Bạn</h2>
+        <div class="result-score" id="score-display">0/15</div>
+        <p id="score-message" style="font-size: 1.2rem; font-weight: 500;"></p>
+        <button class="btn-submit" style="width: auto; margin: 1.5rem auto 0; padding: 0.8rem 2.5rem;" onclick="location.reload()">Làm lại bài này</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Sức mạnh cốt lõi nào khiến nền tảng Arduino trở thành hệ sinh thái phần cứng phổ biến nhất thế giới dành cho giới DIY và sinh viên?",
+            options: [
+                "A. Sở hữu vi xử lý mạnh hơn cả máy tính xách tay với RAM lên tới hàng Gigabyte.",
+                "B. Thiết kế mã nguồn mở hoàn toàn, chuẩn hóa cả phần cứng/phần mềm, và che giấu sự phức tạp của thanh ghi MCU đằng sau ngôn ngữ C++ cực kỳ thân thiện.",
+                "C. Được cài sẵn hệ điều hành Windows 11 thu nhỏ.",
+                "D. Cung cấp mạng di động 5G miễn phí trọn đời."
+            ],
+            correct: 1,
+            domain: "Trước khi có Arduino, lập trình vi điều khiển là ác mộng với sinh viên vì phải đọc hàng trăm trang Datasheet chỉ để biết cách chớp 1 bóng đèn LED bằng Assembly hay C thuần (ghi bit vào thanh ghi). Arduino ra đời bọc tất cả lại thành 1 hàm duy nhất: <code>digitalWrite(pin, HIGH);</code>. Nó biến việc lập trình phần cứng trở nên dễ như viết code web, kích nổ phong trào Maker toàn cầu."
+        },
+        {
+            q: "Bo mạch huyền thoại Arduino Uno R3 sử dụng con chip vi điều khiển trung tâm nào, và tốc độ xung nhịp là bao nhiêu?",
+            options: [
+                "A. Intel Core i3, 2.0 GHz.",
+                "B. STM32F429, 180 MHz.",
+                "C. ATmega328P của hãng Atmel, tốc độ 16 MHz.",
+                "D. ESP32 của Espressif, tốc độ 240 MHz."
+            ],
+            correct: 2,
+            domain: "ATmega328P là linh hồn của Arduino Uno. Đây là một con chip 8-bit cực kỳ yếu (chỉ có 32KB Flash và 2KB SRAM) chạy ở 16 triệu lệnh/giây. Dù thông số có vẻ 'nghèo nàn' so với STM32 hay ESP32, nhưng nó dư sức xử lý 90% các bài toán IoT sinh viên và điều khiển robot cơ bản với mức độ ổn định và tiêu thụ điện tuyệt vời."
+        },
+        {
+            q: "Trong hệ sinh thái phần cứng Arduino, thuật ngữ 'Shield' dùng để chỉ khái niệm gì?",
+            options: [
+                "A. Một lớp vỏ nhựa cách điện để chống cháy chập cho mạch.",
+                "B. Một phần mềm chống virus cài đặt trên Arduino IDE.",
+                "C. Các bo mạch chức năng mở rộng (như Motor driver, Ethernet, LCD) được thiết kế chuẩn hóa chân cắm để có thể cắm xếp chồng gọn gàng lên trên mạch Arduino chính.",
+                "D. Cục pin sạc siêu tốc đi kèm."
+            ],
+            correct: 2,
+            domain: "Shield (Cái khiên) là một thiết kế vật lý thiên tài. Các chân cắm (Header) của Arduino Uno được sắp xếp theo một tỷ lệ cố định. Các hãng thứ 3 sản xuất ra hàng ngàn loại mạch mở rộng (Ethernet Shield, CNC Shield...) với các chân cắm thò ra đúng bằng khoảng cách đó. Bạn chỉ việc ép 2 mạch vào nhau như xếp Lego mà không cần tới 1 sợi dây điện nối ngoài nào."
+        },
+        {
+            q: "Một đoạn mã chương trình viết cho Arduino (được gọi là Sketch) BẮT BUỘC phải khai báo 2 hàm cốt lõi nào thì trình biên dịch mới chấp nhận?",
+            options: [
+                "A. <code>main()</code> và <code>exit()</code>.",
+                "B. <code>setup()</code> và <code>loop()</code>.",
+                "C. <code>begin()</code> và <code>end()</code>.",
+                "D. <code>init()</code> và <code>while()</code>."
+            ],
+            correct: 1,
+            domain: "Bản chất Arduino được viết bằng C++. Bên dưới lớp vỏ (trong core của IDE), hàm <code>main()</code> của C++ đã được viết sẵn như sau: <code>int main() { init(); setup(); while(1) { loop(); } return 0; }</code>. Do đó, người dùng chỉ cần viết code khởi tạo 1 lần vào <code>setup()</code> và code chạy liên tục vào <code>loop()</code> là chương trình tự động chạy hoàn hảo."
+        },
+        {
+            q: "Lỗi tư duy kinh điển: Giả sử vi điều khiển Arduino chạy ở xung nhịp 16MHz. Khi bạn gọi hàm <code>delay(1000);</code>, vi điều khiển sẽ làm gì trong 1 giây đó?",
+            options: [
+                "A. Nó sẽ đi vào trạng thái Deep Sleep, tắt toàn bộ nguồn điện để tiết kiệm pin.",
+                "B. Nó tự động chuyển sang làm các nhiệm vụ khác ở dưới nền.",
+                "C. Nó bị khóa chặt (Blocking), chạy một vòng lặp đếm nhịp vô ích 16 triệu lần để đốt thời gian, làm đóng băng hoàn toàn mọi logic khác trong hàm loop().",
+                "D. Nó sẽ nhảy ra Internet tải bản cập nhật."
+            ],
+            correct: 2,
+            domain: "Hàm <code>delay()</code> trong Arduino bản chất là một vòng lặp NOP (No Operation). Nghĩa là nó bắt CPU đếm 1, 2, 3... cho đến khi đủ 1 giây. Hậu quả là nếu bạn đang chớp LED bằng <code>delay()</code>, và người dùng bấm nút Khẩn cấp, MCU sẽ 'mù' và 'điếc' hoàn toàn trong suốt 1 giây đó vì nó chưa đếm xong vòng lặp. Đây là lý do lập trình viên chuyên nghiệp hiếm khi dùng <code>delay()</code>."
+        },
+        {
+            q: "Để khắc phục nhược điểm 'Đóng băng hệ thống' của hàm delay(), kỹ thuật nào là tiêu chuẩn trong Arduino để nháy đèn LED mà không làm gián đoạn việc đọc nút bấm?",
+            options: [
+                "A. Dùng 2 bo mạch Arduino, 1 bo nháy LED, 1 bo đọc nút.",
+                "B. Sử dụng hàm <code>millis()</code> để liên tục lấy mốc thời gian hiện tại và kiểm tra xem đã trôi qua khoảng chênh lệch (Delta T) cần thiết hay chưa (Non-blocking).",
+                "C. Lắp thêm một mạch đếm thời gian bằng thạch英 rời.",
+                "D. Gọi hàm <code>delayMicroseconds()</code> thay vì <code>delay()</code>."
+            ],
+            correct: 1,
+            domain: "Kỹ thuật 'Blink Without Delay'. Hàm <code>millis()</code> giống như bạn liên tục liếc nhìn đồng hồ đeo tay. Thay vì đứng im nhắm mắt chờ 5 phút (Delay), bạn cứ vừa làm việc khác vừa liếc đồng hồ: 'Đã qua 5 phút chưa? Chưa à, đi quét nhà tiếp. Đã qua chưa? Qua rồi, lật miếng thịt thôi!'. Code này giúp vòng lặp `loop()` chạy hàng chục ngàn lần mỗi giây không bị cản trở."
+        },
+        {
+            q: "Khi làm việc với Ngắt ngoài (External Interrupt) trên Arduino, hàm <code>attachInterrupt()</code> hỗ trợ các chế độ kích hoạt (Trigger mode) nào để bắt sự kiện?",
+            options: [
+                "A. CHẬM, NHANH, BÌNH THƯỜNG.",
+                "B. CHỚP SÁNG, ĐỨNG IM.",
+                "C. LOW, CHANGE, FALLING (sườn xuống), RISING (sườn lên).",
+                "D. ÂM THANH, NHIỆT ĐỘ."
+            ],
+            correct: 2,
+            domain: "Ngắt ngoài là phần cứng theo dõi sự thay đổi điện áp vật lý trên chân chip. <b>RISING:</b> Ngắt khi điện áp nhảy từ 0V lên 5V. <b>FALLING:</b> Ngắt khi điện áp tụt từ 5V xuống 0V (VD: Bấm nút kéo GND). <b>CHANGE:</b> Ngắt khi có bất cứ sự thay đổi nào. Nhờ có tính năng này, dù CPU đang mắc kẹt ở đâu, cứ ấn nút sinh ngắt là nó lập tức nhảy vào hàm xử lý ISR ngay tắp lự."
+        },
+        {
+            q: "Mạch phát triển ESP32 DEV KIT V1 có đặc điểm kỹ thuật vượt trội nào so với Arduino Uno truyền thống, khiến nó trở thành tiêu chuẩn cho thiết kế IoT hiện đại?",
+            options: [
+                "A. Kích thước lớn bằng chiếc điện thoại, có màn hình cảm ứng.",
+                "B. Chạy hoàn toàn bằng năng lượng mặt trời.",
+                "C. Vi xử lý 32-bit lõi kép cực mạnh (lên tới 240MHz), đặc biệt tích hợp SẴN phần cứng kết nối Wi-Fi và Bluetooth (BLE) bên trong một con chip siêu nhỏ.",
+                "D. Cung cấp mức điện áp lên tới 220V."
+            ],
+            correct: 2,
+            domain: "ESP32 là một cuộc cách mạng của hãng Espressif. Trước đây, để làm Arduino có WiFi, bạn phải mua thêm module cồng kềnh. ESP32 nhét tất cả (CPU 240MHz mạnh gấp 15 lần Uno, RAM 520KB, WiFi B/G/N, Bluetooth BLE) vào một con chip bé bằng móng tay với giá chỉ vài chục ngàn đồng. Nó mở ra kỷ nguyên Nhà thông minh (Smart Home) giá rẻ cho mọi người."
+        },
+        {
+            q: "Trong bộ thư viện Arduino viết cho vi điều khiển ESP32, sự khác biệt bản chất giữa hàm <code>analogWrite()</code> và <code>dacWrite()</code> là gì?",
+            options: [
+                "A. analogWrite() dùng cho chân màu đỏ, dacWrite() dùng cho chân màu xanh.",
+                "B. analogWrite() sinh ra tín hiệu băm xung PWM (tạo hiệu ứng điện áp trung bình - Giả Analog); trong khi dacWrite() sử dụng mạch phần cứng DAC nội bộ để xuất ra điện áp Analog liên tục thực sự.",
+                "C. Chúng là một, dacWrite() chỉ là tên gọi cũ của analogWrite().",
+                "D. dacWrite() dùng để đọc tín hiệu vào, analogWrite() xuất tín hiệu ra."
+            ],
+            correct: 1,
+            domain: "Rất nhiều vi điều khiển (như Arduino Uno) nói rằng có 'Analog Output' nhưng thực chất chúng chỉ có băm xung vuông PWM (nháy siêu nhanh để lừa mắt người là đèn LED mờ đi). ESP32 là MCU cao cấp, nó tích hợp 2 mạch DAC (Digital to Analog Converter) 8-bit thực thụ. Hàm <code>dacWrite(25, 128)</code> sẽ xuất ra một mức điện áp tĩnh chính xác là 1.65V (tức là 3.3V/2) một cách mượt mà để chơi nhạc hoặc điều khiển laser."
+        },
+        {
+            q: "Vi điều khiển ESP32 có tới 30 chân GPIO. Tuy nhiên, chỉ có 2 chân GPIO cụ thể nào hỗ trợ tính năng xuất tín hiệu Analog thực (True Analog) qua mạch DAC?",
+            options: [
+                "A. GPIO 0 và GPIO 2.",
+                "B. GPIO 25 và GPIO 26.",
+                "C. Chân TX và RX.",
+                "D. Bất kỳ chân nào cũng được."
+            ],
+            correct: 1,
+            domain: "Trên kiến trúc silicon của chip ESP32, phần cứng chuyển đổi Digital-to-Analog (DAC) kênh 1 và kênh 2 được nhà sản xuất 'đấu chết' (hard-wired) vào 2 chân GPIO vật lý là 25 và 26. Do đó, nếu bạn muốn dùng ESP32 để xuất sóng âm thanh (Audio Sine wave) ra loa ampli, bạn bắt buộc phải cắm dây vào một trong hai chân này."
+        },
+        {
+            q: "Arduino Due được coi là một bước nhảy vọt khổng lồ về mặt kiến trúc phần cứng của họ Arduino. Điều gì làm mạch Due khác biệt hoàn toàn so với dòng Uno và Mega?",
+            options: [
+                "A. Sử dụng chip nhớ của thẻ SD làm RAM.",
+                "B. Chạy hệ điều hành Linux.",
+                "C. Lần đầu tiên sử dụng vi điều khiển kiến trúc ARM Cortex-M3 (32-bit) thay vì kiến trúc lõi AVR 8-bit cũ kỹ.",
+                "D. Thiết kế mạch hình tam giác độc đáo."
+            ],
+            correct: 2,
+            domain: "Sau nhiều năm khai thác sạch sẽ tiềm năng của dòng chip AVR 8-bit (Uno, Mega), Arduino tung ra dòng Due sử dụng chip SAM3X8E lõi ARM Cortex-M3 (cùng họ với STM32). Nhảy từ 8-bit lên 32-bit, tốc độ từ 16MHz lên 84MHz giúp Arduino Due xử lý các thuật toán bay cho Drone hoặc xử lý âm thanh phức tạp một cách dễ dàng. Lưu ý: Mức điện áp hoạt động của Due giảm xuống chuẩn 3.3V thay vì 5V."
+        },
+        {
+            q: "Khi khai báo ngắt trên Arduino, tại sao người ta lại viết <code>attachInterrupt(digitalPinToInterrupt(pin), ISR, mode)</code> thay vì điền thẳng số thứ tự chân <code>attachInterrupt(2, ISR, mode)</code>?",
+            options: [
+                "A. Để mã hóa bảo mật chống hacker đọc code.",
+                "B. Hàm digitalPinToInterrupt sẽ tự động dò tìm chân nào đang có dòng điện đi qua.",
+                "C. Vì số thứ tự chân GPIO vật lý (VD: D2) không nhất thiết phải bằng số thứ tự của Kênh Ngắt (Interrupt Vector) trong lõi chip. Hàm này giúp code tự động tham chiếu đúng số ngắt, mang lại tính khả chuyển (chạy đúng trên cả Uno, Mega, Due).",
+                "D. Cú pháp C++ bắt buộc phải gọi ít nhất 2 hàm lồng nhau."
+            ],
+            correct: 2,
+            domain: "Trên mạch Uno, chân D2 tương ứng với Ngắt số 0. Nhưng trên mạch Mega, chân D2 có thể lại là Ngắt số 1. Nếu bạn ghi 'chết' là `attachInterrupt(0, ...)` thì khi mang code từ Uno sang Mega nó sẽ cắm sai chân vật lý. Hàm Macro <code>digitalPinToInterrupt(2)</code> tự động dịch 'Chân số 2' thành 'Ngắt số X' tương ứng với loại bo mạch đang được biên dịch."
+        },
+        {
+            q: "Bo mạch 'LilyPad Arduino' sở hữu thiết kế hình tròn độc đáo và các lỗ cắm được mạ khuy đồng cực lớn thay vì chân cắm nhọn. Dòng mạch này được sinh ra để nhắm vào mục tiêu ứng dụng nào?",
+            options: [
+                "A. Treo trên các vệ tinh siêu nhỏ ngoài không gian.",
+                "B. Chịu lực va đập khi làm bia đỡ đạn trong quân sự.",
+                "C. Tích hợp vào công nghệ Thời trang thông minh (E-textile / Wearable). Dùng chỉ dẫn điện để khâu mạch điện trực tiếp lên quần áo, mũ nón.",
+                "D. Dùng làm bánh xe cho robot tự hành."
+            ],
+            correct: 2,
+            domain: "LilyPad là một kiệt tác thiết kế của Leah Buechley. Mạch không có góc nhọn để tránh chọc thủng vải. Các lỗ khuyên to được mạ vàng để người dùng xỏ kim và dùng 'Chỉ dẫn điện' (Conductive Thread - chứa sợi bạc) khâu nối bo mạch với đèn LED hoặc cảm biến trực tiếp lên bề mặt áo thun, váy dạ hội. Mạch này thậm chí có thể đem giặt tay nhẹ nhàng được!"
+        },
+        {
+            q: "Trong bộ API Timer của ESP32 lập trình trên IDE Arduino, hàm <code>timerAlarm(timer, alarm_value, autoreload, reload_count)</code> có tham số <code>autoreload</code>. Nếu tham số này bằng <code>true</code>, mạch sẽ hành xử như thế nào?",
+            options: [
+                "A. Mạch sẽ tự động nạp lại hệ điều hành Windows sau khi ngắt.",
+                "B. Sau khi đếm đến ngưỡng (alarm_value) và kích hoạt ngắt xong, bộ đếm phần cứng sẽ Tự động xóa về 0 và tiếp tục đếm lại từ đầu, tạo ra một chu kỳ ngắt lặp đi lặp lại vô tận.",
+                "C. Mạch sẽ tự động tăng giá trị báo động lên gấp đôi sau mỗi lần ngắt.",
+                "D. Mạch kích hoạt loa còi báo động (Buzzer) cực lớn."
+            ],
+            correct: 1,
+            domain: "Tham số `autoreload = true` thiết lập Timer ở chế độ Chu kỳ (Periodic). Ví dụ cấu hình đếm 1 triệu nhịp tương đương 1 giây. Cứ tròn 1 giây, Timer đá ngắt gọi hàm ISR chớp đèn, sau đó thanh ghi tự nạp lại 0 để đếm vòng thứ 2. Nếu đặt `autoreload = false`, Timer chỉ đếm 1 giây, đá ngắt 1 lần rồi chết đứng luôn (One-shot mode)."
+        },
+        {
+            q: "Khi bấm nút Upload để nạp chương trình vào mạch ESP32 (hoặc Arduino) từ Arduino IDE, nếu màn hình console báo lỗi đỏ chót: <code>'A fatal error occurred: Failed to connect to ESP32'</code>, nguyên nhân phổ biến nhất gây ra hiện tượng này là gì?",
+            options: [
+                "A. Bo mạch bị nhiễm virus tống tiền từ máy tính.",
+                "B. Vi điều khiển đã bị cháy đen do điện áp cao.",
+                "C. Máy tính chưa chọn đúng Cổng kết nối (COM Port) trong menu Tools, hoặc thiếu Driver chip nạp giao tiếp USB-to-UART (như CH340, CP2102).",
+                "D. Dây cáp USB truyền dữ liệu quá nhanh khiến MCU sợ hãi."
+            ],
+            correct: 2,
+            domain: "Lỗi kết nối ('Failed to connect / avrdude out of sync') chiếm tới 80% câu hỏi của người mới học Arduino. Nguyên nhân thường là: 1) Bạn quên chọn cổng COM trong `Tools -> Port`. 2) Bạn dùng cáp USB dởm chỉ có dây cấp nguồn mà không có lõi data. 3) Máy tính chưa cài Driver cho con chip giao tiếp nối tiếp nằm cạnh cổng USB trên board mạch (như CP2102 trên mạch ESP32 hoặc CH340 trên mạch Uno nhái)."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIndex) => {
+            const isCorrect = (optIndex === q.correct);
+            optionsHtml += `
+                <li class="option-item">
+                    <input type="radio" name="q${index}" id="q${index}-opt${optIndex}" value="${optIndex}" data-is-correct="${isCorrect}">
+                    <label class="option-label" for="q${index}-opt${optIndex}">${opt}</label>
+                </li>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3 class="question-title">Câu ${index + 1}: ${q.q}</h3>
+            <ul class="options-list">
+                ${optionsHtml}
+            </ul>
+            <div class="feedback-area">
+                <div class="status-badge"></div>
+                <div class="domain-knowledge">
+                    <strong>💡 Kiến thức mở rộng (Domain Knowledge)</strong>
+                    <span>${q.domain}</span>
+                </div>
+            </div>
+        `;
+        quizForm.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = card.querySelector(`input[name="q${index}"]:checked`);
+            
+            card.classList.remove('answered', 'correct', 'wrong');
+
+            if (!selected) {
+                allAnswered = false;
+            } else {
+                card.classList.add('answered');
+                const feedbackArea = card.querySelector('.feedback-area');
+                const badge = card.querySelector('.status-badge');
+                
+                feedbackArea.style.display = 'block';
+
+                if (parseInt(selected.value) === q.correct) {
+                    card.classList.add('correct');
+                    badge.className = 'status-badge correct-badge';
+                    badge.innerHTML = '✅ Lựa chọn Chính xác';
+                    score++;
+                } else {
+                    card.classList.add('wrong');
+                    badge.className = 'status-badge wrong-badge';
+                    badge.innerHTML = '❌ Lựa chọn Sai';
+                }
+            }
+            
+            const inputs = card.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+        });
+
+        const resultBox = document.getElementById('result-box');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Tuy nhiên hệ thống vẫn sẽ chấm các câu bạn đã điền và hiển thị kiến thức mở rộng.");
+        }
+
+        resultBox.style.display = 'block';
+        submitBtn.style.display = 'none';
+        scoreDisplay.textContent = `${score}/${questions.length}`;
+
+        const percentage = score / questions.length;
+        if (percentage === 1) {
+            scoreMessage.textContent = "Chính xác tuyệt đối! Bạn đã nắm vững nguyên lý lập trình C++ trên nền tảng ESP32 và Arduino.";
+            scoreMessage.style.color = "var(--correct-text)";
+        } else if (percentage >= 0.7) {
+            scoreMessage.textContent = "Rất tốt! Bạn hiểu sự khác biệt giữa Delay Blocking và Timer. Hãy xem thêm kiến thức về phần cứng ESP32 nhé!";
+            scoreMessage.style.color = "var(--primary-hover)";
+        } else {
+            scoreMessage.textContent = "Hãy đọc cẩn thận thẻ Domain Knowledge, đặc biệt là cách sử dụng millis() để tránh treo hệ thống nhé.";
+            scoreMessage.style.color = "var(--wrong-text)";
+        }
+
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,369 @@
+ES, NLT 2024 1Embedded System
+NgôLam Trung
+Department of Computer Engineering 
+School of Information and Communication Technology ( SoICT )
+Hanoi University of Science and Technology
+E-mail: trungnl @soict.hust.edu.vn
+
+ES, NLT 2024 2Chương 2: Phần cứng của hệ nhúng
+❑What are the “things” on these boards?
+
+
+ES, NLT 2024 3Chương  2. Tổchức phần cứng  hệ nhúng
+❑2.1 Linh kiện điện tử
+❑2.2 Tổ chức cơ bản của hệ nhúng
+❑2.3 Ví dụ: Board 8051 PRO , STM32F4
+
+ES, NLT 2024 42.1. Linh kiện  điện tử
+❑2.1.1 Các linh kiện cơ bản
+❑2.1.2 Mạch tích hợp (IC)
+❑2.1.3 Thiết bị và dụng cụ
+
+ES, NLT 2024 52.1.1 Linh kiện cơ bản
+❑Các linh kiện điện tử: 
+lĐiện trở (Resistors)
+lTụ điện (Capacitors)
+lCuộn  cảm (Inductors)
+lĐi-ốt (Diodes)
+lThạch  anh (Crystal)
+
+ES, NLT 2024 6Điện trở
+❑Ký hiệu và các loại điện trở
+
+
+ES, NLT 2024 7Resistors
+❑Ví dụ sử dụng :
+Điện  trở treo  (pull -up) 
+cho nút bấmMạch phân áp
+Biến trở 
+(potentiometer)
+
+
+ES, NLT 2024 8Capacitors
+Ký hiệu
+Các loại tụ
+Tích (charging) và phóng (discharging)
+
+
+ES, NLT 2024 9Capacitors
+❑Cách đọc giá trị
+9
+
+
+ES, NLT 2024 10Inductors
+Ký hiệu
+Surface mount Inductors
+
+
+ES, NLT 2024 11Diodes
+❑Diode:
+lKí hiệu:
+lChức  năng : cho dòng  điện đi qua theo 1 chiều  từ A đến K
+lHoạt  động :
+-Nếu  UA > UK thì IAK > 0, Diode làm việc ở chế độ Thông
+-Nếu  UA ≤ UK thì IAK = 0, Diode làm việc ở chế độ Tắt
+Power diode (1N4004)
+
+
+ES, NLT 2024 12Diodes
+❑Ví dụ sử dụng :
+LED
+Mạch  cầu chỉnh  lưu 
+(bridge rectifier)
+Diodes Zener và Schotky
+
+
+ES, NLT 2024 13Crystal (bộ tạo dao động)
+❑Tạo dao động với tần số ổn định, đưa vào mạch tạo 
+xung để CPU hoạt động
+Ký hiệu
+
+
+ES, NLT 2024 142.1.2 Mạch tích hợp (IC)
+❑IC nguồn
+❑Bộ xử lý, vi điều khiển (MCU)
+❑Bộ nhớ
+❑Cảm biến
+❑IC ghép nối
+❑IC chức năng
+❑…
+
+ES, NLT 2024 152.1.3 Các thiết  bị và dụng cụ
+❑Một số thiết bị:
+lMạch nạp và debug
+lĐồng  hồ vạn năng
+lMáy hiện sóng
+lBộ nguồn
+lMáy hàn
+lCác dụng  cụ
+
+ES, NLT 2024 16
+2.2.4. Programmers/Debuggers
+❑Nhiều  chuẩn  nạp: JTAG, ISP, …
+❑Đi kèm công  cụ (programmer, debugger) và phụ thuộc  
+các dòng  vi điều khiển .
+AVRISP
+ARM JTAG
+
+
+ES, NLT 2024 17Multimeter
+❑Đo lường các đại lượng vật lý: điện áp, dòng điện, điện 
+trở, điện dung, điện cảm, đặc biệt là kiểm tra kết nối 
+đường mạch (đo thông)
+
+
+ES, NLT 2024 18Oscilloscope
+❑Hiện thị dạng sóng tín hiệu (waveforms)
+❑Băng thông (bandwidth): 20Mhz, 100Mhz, …
+❑Ví dụ: Tektronik TDS5104
+l1 GHz bandwidth, 4 channels
+l5 GSs (giga samples/s)
+lOS: Windows embedded XP
+How to use an oscilloscope ? Video: (Tektronik tutorial) 
+http://www.youtube.com/watch?v=tzndcBJu -Ns&list=PLF6BB1B46F7AD8751
+
+ES, NLT 2024 19Power supply
+❑Bộ tạo nguồn chuẩn
+AC-DC Adapter
+Input: AC 100 -240V
+Output: DC 5V/6V/9V, … 
+500mA/1A/2A, …
+Alkaline
+Zinc-carbon
+Lithium (Li -ion)
+Nickel -cadmium 
+(NiCd)
+Nickel metal 
+hydride (NiMH)
+Lead -basedBatteries & Acquy
+
+ES, NLT 2024 20Mỏ hàn
+❑How to solder ?
+20
+
+
+ES, NLT 2024 21Các dụng cụ
+❑Construction tools
+Breadboard
+
+
+ES, NLT 2024 22Phần  mềm  mô phỏng:
+❑Ví dụ: Proteus , Multisim ,…
+❑Tính năng:
+lThiết  kế mô phỏng  sơ đồ nguyên  lý
+lThư viện linh kiện: microcontrollers, logic gates, resistor, 
+capacitor, button, led, 7 seg, LCD, v.v…
+lMô phỏng  nạp chương  trình 
+lChạy  mô phỏng
+❑Tham khảo: YouT ube Proteus tutorials
+
+ES, NLT 2024 23Phần mềm mô phỏng Proteus
+
+
+ES, NLT 2024 24Phần mềm thiết kế Altium/Protel
+❑Khả năng:
+lThiết kế sơ đồ nguyên lý (schematics)
+lThiết kế mạch in (PCB)
+lCung cấp thư viện linh kiện (pinout, 
+footprint) đồ sộ
+
+
+ES, NLT 2024 252.2. Tổ chức  cơ bảncủa hệ nhúng
+❑2.2.1 Hệ trung tâm
+lCPU và bộ nhớ
+lMạch reset
+lMạch nguồn
+lMạch tạo dao động
+❑2.2.2 Các ngoại vi
+lVào ra tín hiệu số
+lTruyền thông và lưu trữ dữ liệu
+lGhép nối tín hiệu tương tự
+
+ES, NLT 2024 262.2.1 Hệ trung tâm
+❑Gồm CPU cùng các thành phần cần thiết tạo thành 
+module tính toán và thực thi chương trình.
+❑Có thể được thiết kế rời, hoặc tích hợp cùng board mạch 
+của cả hệ thống.
+lVí dụ: Arduino : hệ trung tâm thiết kế rời
+❑CPU: thường sử dụng bộ vi điều khiển (MCU) tích hợp 
+cả CPU, bộ nhớ, và một số ngoại vi cơ bản.
+❑Bộ nhớ: có thể tích hợp sẵn trên MCU, hoặc ghép nối 
+riêng thêm bên ngoài.
+❑VD: chip STM32F429ZGT6
+lCPU ARM Cortex -M4 tốc độ max 180 MHz
+lTích hợp sẵn 1 MB ROM và 260 KB SRAM
+lCho phép ghép nối thêm DRAM ngoài
+
+ES, NLT 2024 27
+2.2.1. Power Source
+❑Tạo điện áp phù hợp và ổn định cho mạch hoạt 
+động
+❑Ví dụ: AC-DC Adapter
+lBiến áp
+lMạch chỉnh lưu
+lMạch ổn áp
+
+ES, NLT 2024 28Power Source
+❑Thường dùng IC ổn áp để 
+tạo điện áp ổn định.
+❑Một số IC thông dụng: 
+7805/7809, LM317/1117,
+Vout  = 1.25*(1+VR1/R3)
+
+ES, NLT 2024 29Mạch dao động
+❑Tạo xung  nhịp cho mạch hoạt động
+lCPU
+lReal-time clock , USB IC, Ethernet IC,…
+❑Bộ dao động  nội (Internal Osc.)
+❑Bộ dao động  ngoại  (External Osc.): Thường  dùng  thạch  
+anh tạo dao động với tần sốổn định .
+
+
+ES, NLT 2024 30Mạch Reset
+❑Tín hiệu reset:
+lBắt buộc phải có cho mọi CPU/MCU
+lĐiều khiển bởi mạch reset bên ngoài, hoặc tích hợp sẵn
+❑Khi có tín hiệu reset : CPU được khởi tạo trạng thái an toàn để 
+hoạt động
+lThanh ghi PC: trỏ vào Reset vector
+lCác thanh ghi khác: về giá trị mặc định (xem đặc tả của CPU)
+Reset when Power on❑Nguyên tắc: khi mạch được cấp 
+nguồn, điện áp ở chân reset
+được giữ ở mức cao hoặc thấp 
+trong khoảng thời gian T reset.
+lThực hiện: dùng 1 tụ điện.
+
+ES, NLT 2024 31Reset
+❑Ví dụ thiết kế mạch  reset
+❑Mạch  reset ngoài  tín hiệu mức cao + nút bấm 
+
+
+ES, NLT 2024 322.2.2 Các mạch ngoại vi
+❑Digital interface : switch, button , LED, LCD,…
+❑Communication : UART, SPI, I2C, USB,…
+❑Analog interface : DAC, ADC,…
+
+ES, NLT 2024 33
+Ghép nối Switch, Button
+❑Switch : bật/tắttínhiệu vàgiữcốđịnh
+❑Button : bật/tắttínhiệu tạmthời
+❑Hiện tượng nảyphím
+lChống  nảy phím  bằng  phần cứng
+lChống nảyphím bằng phần mềm
+
+
+ES, NLT 2024 34Ghép nối LED
+❑LED = Light -Emitting Diodes
+❑Nguyên lý:
+
+
+ES, NLT 2024 35Ghép nối LED 7 thanh
+❑Led 7 thanh: nguyên lý gồm các thanh Led đơn 
+(a,b,c,d,e,f,g,dp)
+❑2 loại: 
+lAC (Anode Common), 
+lCC (Cathode Common)
+▪Ghép nối điều khiển:
+•Điều khiển trực tiếp mã 
+7 thanh
+•Sử dụng bộ giải mã BCD -
+7 thanh (74247)
+
+ES, NLT 2024 36Cách ly quang học
+❑Cách  ly quang  học
+
+
+ES, NLT 2024 37
+Ghép nối Relay
+❑Điều khiển đóng cắt Rơ -le
+Nguyên  lý hoạt  động Cấu tạo Rơ -le
+Ví dụ
+
+ES, NLT 2024 382.2.5. Các chuẩn  giao tiếp, truyền  thông
+❑Giao tiếp RS232
+❑Giao tiếp SPI
+❑Giao tiếp I2C
+❑Giao tiếp USB
+
+ES, NLT 2024 39RS232
+❑Serial Communication
+❑UART (Universal 
+Asynchronous Receiver 
+and Transmitter)
+❑Full Duplex
+
+
+ES, NLT 2024 40
+SPI
+❑SPI (Serial Peripheral Interface)
+lGiao tiếp giữa MCU – MCUs  
+lGiao tiếp giữa MCU – Devices (EEPROM, display ,…)
+❑Phân chia vai trò Master và Slave
+MOSI = Master Out Slave In
+MISO = Master In Slave Out
+SCK = Serial Clock
+SS = Slave Select
+
+ES, NLT 2024 41USB
+❑USB=Universal Serial Bus
+❑Giao tiếp nối tiếp đa năng
+❑Đường truyền tín hiệu vi sai
+❑Nhiều kiểu connectors: 
+lType A, B; Male/Female
+Chân Tên Mô tả Mầu
+1 VBUS +5 VDC Red
+2 D- Data - White
+3 D+ Data + Green
+4 GND Ground Black
+
+
+ES, NLT 2024 42Ghép  nối tín hiệu tương  tự
+❑Các hệ thống đo lường luôn sử dụng cảm biến 
+để chuyển đại lượng cần đo về dạng tín hiệu 
+điện.
+❑Hệ nhúng đo độ lớn tín hiệu điện  bằng  ADC
+(Analog to Digital Converter ).
+❑2 kiểu ADC :
+lDùng  module ADC có sẵn trên MCU
+lDùng chip ADC chuyên dụng
+
+ES, NLT 2024 43
+Ví dụ ghép  nối với ADC có sẵn trên MCU
+❑Sử dụng  ADC có sẵn của trên chip
+ATmega8 đo 2 đại lượng:
+❑cường độ sáng, thông qua điện áp trên 
+quang trở.
+❑Điện áp trên biến trở.
+
+ES, NLT 2024 44
+Ví dụ ghép  nối chip ADC chuyên dụng
+Ví dụ ghép nối với chip ADC ngoài
+MCP3204 đo lường 4 kênh ADC
+
+ES, NLT 2024 452.3 Case study : board phát triển 8051 PRO
+❑CPU: 89S52, 11.0592MHz, 8 KB ROM, 256 Bytes RAM
+LED 7 
+thanhGhép nối 
+LCD
+LED 
+ma trận
+LED đơn
+Ma trận 
+phím
+Bộ thu 
+hồng 
+ngoạiCảm biến 
+DS18B20Nút bấmUSB 
+(power và 
+programmer)ADC và
+Light sensorMotor 
+control
+Buzzer
+DS1302 RTC
+EEPROM
+
+ES, NLT 2024 46Bài tập
+❑Tìm hiểu datasheet STM32F429
+❑Cài đặt môi trường làm việc
+lSTM32CubeIDE 
+lSTM32CubeF4

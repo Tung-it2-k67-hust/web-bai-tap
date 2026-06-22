@@ -1,0 +1,225 @@
+ES, NLT 2024 1Embedded System
+NgôLam Trung
+Department of Computer Engineering 
+School of Information and Communication Technology ( SoICT )
+Hanoi University of Science and Technology
+E-mail: trungnl @soict.hust.edu.vn
+
+ES, NLT 2024 2Giới thiệu  họcphần
+❑Hệ nhúng  IT4210 (3 -0-1-6)
+❑Thời lượng : 45 tiếtlýthuyết  + 15 tiếtthínghiệm
+❑Kiến thức nền tảng: 
+lKiến trúc máy tính
+lĐiện tử cho CNTT!
+lLập trình C
+
+ES, NLT 2024 3Mục tiêu họcphần
+❑Nắm  được  kiến trúc tổng quan , đặc điểm , và nguyên tắc
+hoạt động  của các hệ thống nhúng , bao gồm cảhệtrung 
+tâm vàthiết bịngoại vi.
+❑Biết thiết kế hệ nhúng  cơ bảngồm cảphần cứng và
+phần mềm .
+❑Rèn luyện kỹnăng lậptrình ứngdụng vàghép nốithông 
+dụng trên cácdòng vi điều khiển  phổ biến.
+❑Lập trình với hệ điều hành  nhúng .
+
+ES, NLT 2024 4Nộidung: lýthuyết
+❑Chương  1: Giới thiệu  về hệ thống  nhúng
+❑Chương  2: Tổchức củahệthống nhúng
+❑Chương  3: ARM Cortex -M4 và ngoại vi cơ bản
+❑Chương 4: Truyền thông nối tiếp
+❑Chương 5: ADC/DAC và ghép nối với thế giới thực
+❑Chương 6: FreeRTOS và TouchGFX
+❑Chương 7: Arduino
+
+ES, NLT 2024 5Nộidung: Thực hành
+❑Bài 1: Ghép nối ngoại vi cơ bản
+❑Bài 2: Truyền thông nối tiếp
+❑Bài 3: Hệ điều hành và đồ họa trên hệ nhúng
+
+ES, NLT 2024 6Đánh giáhọcphần
+❑Quá trình: 
+lChấm điểm bàithực hành
+❑Cuối kỳ: project nhóm
+lNhóm 2-3 SV
+lĐềtàitựđềxuất
+lĐềtàichọn từdanh sách
+❑Tham khảo
+lSyllabus - EE319K (utexas.edu)
+lEE319K Lab10 Videos (utexas.edu)
+
+
+ES, NLT 2024 7Tài liệu
+❑Lý thuyết
+lHan-Way Huang , Leo Chartrand 2004, Microcontroller : An 
+Introduction to Software & Hardware Interfacing , Cengage
+Learning.
+lBàigiảng họcphần Embedded Systems từcáctrường Univ. of 
+Cincinnati (EECE 6017C), Univ. of California , Berkeley (EECS 
+149), Univ. of Pennsylvania (ESE 350), Univ. of Kansas
+(EECS388)
+❑Thực  hành
+lTài liệukỹthuật từcácnhàsảnxuất: Atmel , Keil…
+lInternet
+lArduino IDE
+lSTM32Cube IDE
+
+ES, NLT 2024 8Chương 1: Giới thiệu về hệ nhúng
+
+ES, NLT 2024 9Nội dung
+❑Định nghĩa hệ nhúng
+❑Ứng dụng của hệ nhúng
+❑Đặc điểm của hệ nhúng
+
+ES, NLT 2024 10Định nghĩa hệ nhúng
+“Dortmund“ Definition:  [Peter Marwedel ]
+Embedded systems are information processing systems embedded 
+into a larger product .
+Wikipedia:
+An embedded system is a computer system with a dedicated function 
+within a larger mechanical or electrical system, often with real -time 
+computing constraints. It is embedded as part of a complete device 
+often including hardware and mechanical parts.
+
+ES, NLT 2024 11Ví dụ
+
+
+ES, NLT 2024 12Ví dụ: đánh lửa cho động cơ đốt trong
+Mechanical ignition (distributor )
+
+
+ES, NLT 2024 13Lợi ích của hệ thống nhúng
+❑Trước khi có hệ thống nhúng
+lMạch logic
+lHệ thống cơ điện ( electro -mechanical control system )
+lHệ thống thủy lực
+❑Sử dụng hệ thống nhúng để tính toán điều khiển
+lHiệu năng tốt hơn
+lNhiều tính năng hơn
+lRẻ hơn
+lĐộ tin cậy cao hơn???
+
+ES, NLT 2024 14Ví dụ
+
+
+ES, NLT 2024 15
+Automotive electronics
+❑Up to 100 
+networked 
+processors•ABS: Anti -lock braking systems
+•ESP: Electronic stability control
+•Airbags
+•Automatic  gearboxes
+•Smart keys
+•Blind -angle alert systems
+•…
+
+
+ES, NLT 2024 16Smart card (vd: SIM card )
+
+
+ES, NLT 2024 17Logistic 
+lĐánh  dấu đối tượng  
+(tagging): RFID, 
+Barcode…
+lTự động  theo dõi vị 
+trí/lộ trình đối 
+tượng .
+
+
+ES, NLT 2024 18Giá trị của thị trường  hệ thống  nhúng  (IDC)
+
+
+ES, NLT 2024 19Giátrịcủathịtrường hệthống nhúng
+
+
+ES, NLT 2024 20Đặc trưng  của hệ nhúng
+❑(1) Mục đích chuyên  dụng  (special -purpose):
+lThông  thường , hệ nhúng  được  thiết kế để thực hiện một 
+chương  trình nào đó, lặp đi lặp lại
+lThực  hiện nhiều  chức  năng  nhưng  cùng  một mục đích
+
+
+ES, NLT 2024 21Đặc trưng của hệ nhúng
+❑(2) Ràng  buộc  chặt chẽ bởi các yếu tố:
+lChi phí 
+lHệ thống  đơn giản
+lDựa trên ít thành  phần
+lTốc độ xử lý 
+lNăng  lượng  tiêu thụ
+❑(3) Giới hạn về tài nguyên :
+lHiệu năng  bộ vi xử lý
+lDung lượng  bộ nhớ
+
+
+ES, NLT 2024 22Đặc trưng của hệ nhúng
+❑(4) Tính tương  tác và đáp ứng sự kiện thời gian thực:
+lThường  xuyên  tương  tác với các sự kiện bên ngoài  (reactive)
+lXử lý tính toán đáp ứng thời gian thực (real time)
+❑(5) Thỏa  mãn yêu cầu về:
+lĐộ tin cậy trong môi trường khắc nghiệt
+lKhả năng  chịu lỗi
+❑Ví dụ:
+lABS
+lairbag
+
+
+ES, NLT 2024 23Đặc trưng của hệ nhúng
+❑(6) Phần  cứng  và phần  mềm  song hành :
+lPhần  mềm  thường  cài đặt cố định lên bộ nhớ trong  hệ nhúng  
+(firmware)
+lThường  lưu trữ trong  bộ nhớ EEPROM hoặc  FLASH
+
+
+ES, NLT 2024 241.3. Kiến  trúc tổng  quan  hệ nhúng
+
+
+ES, NLT 2024 251.3. Kiến  trúc tổng  quan  hệ nhúng
+❑Sơ đồ phân lớp:
+
+
+ES, NLT 2024 26
+Kiến  trúc tổng  quan  hệ nhúng
+❑Hệ trung tâm
+❑Ngọại vi
+
+ES, NLT 2024 27Khối xử lý
+❑Microprocessor :
+lMột bộ xử lý độc lập không  thể thực hiện được  nhiệm  vụ gì.
+lCần giao tiếp với bộ nhớ (chứa  chương  trình, dữ liệu), và thiết bị 
+vào ra (giao tiếp với thế giới bên ngoài )
+❑Microcontroller: ( Bộ vi điều khiển )
+lChứa  bộ vi xử lý, bộ nhớ, các cổng  vào ra trên một chip đơn, 
+mạch  tích hợp.
+lThường  sử dụng  trong  các hệ nhúng
+lPhạm  vi rộng: AVRs, PICs, ARMs, …
+lKiến trúc: 8 bit, 16 bit, 32 bit, (64 bit).
+lBộ nhớ trong  cùng  chip hoặc  phối ghép  mở rộng bên ngoài .
+❑SoC (System -on-chip): 
+lNhiều thành phần của hệ thống được tích hợp cùng lên một vi 
+mạch: CPU, GPU, modem …
+
+ES, NLT 2024 28Bộ nhớ
+❑Bộ nhớ (Memory):
+lRAM
+lROM, EPROM, EEROM (EEPROM)
+lFlash (newest ROM technology, dominant), sử dụng rộng rãi 
+trong vi điều khiển, hệ nhúng
+Các loại bộ nhớ
+
+ES, NLT 2024 29Hệ thống vào ra
+❑Các loại thiết bị ngọại vi
+lInput: sensors, button, switch, knob, ADC…
+lOutput: display, actuators, DAC…
+lCommunication: UART, SPI, I2C, CAN,…
+lStorage: EEPROM, Flash memory,…
+❑Các phương pháp vào ra :
+lProgrammed I/O
+lInterrupt -driven I/O
+lDirect Memory Access (DMA)
+
+ES, NLT 2024 30Bài tập  
+❑Tìm hiểu bo mạch STM32F429
+❑Mô tả hoạt động của nút User button & Reset button
+
+ES, NLT 2024 31Hết chương  1

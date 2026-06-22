@@ -1,0 +1,682 @@
+ES, NLT 2024 1Chương 3: Vi điều khiển 32 bitARM Cortex -M4
+❑Giới thiệu vi điều khiển 32 bit
+❑ARM Cortex -M
+❑Vi điều khiển STM32F4
+❑Kit phát triển STM32F429I -DISC
+❑Lập trình với STM32F4
+
+ES, NLT 2024 2So sánh chip 8 bitvà32 bit
+❑Vi điều khiển 8 bit: (8051, PIC, AVR, STM8…)
+lƯu điểm: rẻ tiền, phần cứng và phần mềm đơn giản, tiết kiệm 
+năng lượng.
+lNhược điểm : tốcđộthấp (10-20 MHz), busdữliệunhỏ(8 bit), ít
+ngoại vi.
+lPhù hợp với các ứng dụng đơn giản, không đòi hỏi tính toán xử 
+lý dữ liệu phức tạp.
+lVD: Arduino classic boards
+❑Vi điều khiển 32 bit
+lKiến trúctậplệnh 32 bit, busdữliệu32 bit: khảnăng xửlýdữ
+liệuvượt trội.
+lTốcđộcao (100 -200 MHz), nhiều ngoại vi tíchhợp.
+lPhù hợp ứng dụng cần khối lượng tính toán lớn, hiệu năng cao.
+❑Phổ biến nhất: ARM -based microcontroller
+
+ES, NLT 2024 3
+ARM Ltd
+❑Thành lập11/1990
+lSpin-offtừAcorn Computers
+❑Thiết kếCPU ARM
+❑Cung cấpbảnquyền sửdụng
+ARM core cho cáccông ty sản
+xuất CPU .
+❑Cung cấpcáccông cụhỗtrợxây 
+dựng hệthống
+
+ES, NLT 2024 4ARM -powered products
+
+
+ES, NLT 2024 5Một số dòng sản phẩm ARM
+Phân  nhóm  theo  hiệu  năng  và ứng  dụng
+
+
+ES, NLT 2024 6ARM Cortex Processors
+❑ARM Cortex -A family:
+Applications processors cho các hệ thống  hiệu năng cao  
+(Linux, Android …) vớitầnsốclock > 1 GHz.
+❑ARM Cortex -R family:
+Embedded processors cho ứng dụng  real-time, điều khiển
+cầnđộtin cậycao, tầnsốclock khoảng 200 MHz –1 GHz.
+❑ARM Cortex -M family:
+Microcontroller trong cáchệnhúng , giárẻ, tiếtkiệm năng 
+lượng , tầnsốclock < 200 MHz.
+
+ES, NLT 2024 7Cortex family
+Cortex -A8 
+▪Architecture v7A
+▪MMU
+▪AXI
+▪VFP & NEON supportCortex -R4
+▪Architecture v7R
+▪MPU (optional)
+▪AXI 
+▪Dual IssueCortex -M3
+▪Architecture v7M
+▪MPU (optional)
+▪AHB Lite & APB
+
+
+ES, NLT 2024 8ARM Cortex -M
+❑Các tài nguyên thường cótrên ARM Cortex -M
+
+
+ES, NLT 2024 9VD: Mộtsốchip sửdụng lõiCortex -M4
+•Analog Devices ADUCM4050
+•Cypress 6200, FM4
+•Infineon XMC4000
+•Maxim Darwin
+•Microchip (Atmel) SAM4C/4E/G5, SAMD5/E5x
+•Nordic nRF52
+•Nuvoton NuMicro  M480
+•NXP LPC4000 ,LPC4300 LPC54000
+•NXP (Freescale ) Kinetis  K, V3, V4
+•Renesas S3, S5, S7, RA4, RA6
+•Silicon Labs (Energy Micro )EFM32 Wonder
+•STSTM32 F3, F4, L4, L4+, G4, WB
+•Texas Instruments LM4F, TM4C, MSP432 , CC13x2R, CC1352P, 
+CC26x2R
+•Toshiba TX04
+
+ES, NLT 2024 10STM32F429xxx block diagram
+
+
+ES, NLT 2024 11STM32F429xx
+Memory map
+
+ES, NLT 2024 12Mộtsốvấnđề
+❑Clock raterấtcao →cầnmô hình lậptrình/xây dựng ứng
+dụng tậndụng hiệu năng củaCPU
+lPolling trong main loop
+lThực thi tác vụ trong hàm xử lý ngắt 
+lVào ra bằng ngắt, DMA
+lSử dụng hệ điều hành, tạo thread cho từng tác vụ
+→Sẽ học dần theo trình tự môn học
+❑Rất nhiều ngoại vi tích hợp trên chip, cần công cụ trợ 
+giúp xây dựng hệ thống.
+→STM32CubeIDE
+❑Rất nhiều dòng chip tùy theo nhà sản xuất, nhưng chung 
+kiến trúc tập lệnh ARM, cần thư viện API dùng chung
+→CMSIS, HAL, LL libraries...
+
+ES, NLT 2024 13Vi điều khiển STM32F429ZI
+❑Tài liệu: STM32F427xx STM32F429xx datasheet
+❑STM32F429ZIT6 là 1 sản phẩm thuộc họ STM32F429
+l180 MHz max CPU (4-26 MHz crystal )
+l2 MB Flash, 256 KB + 4 KB  SRAM
+lFPU + DSP core
+lBuilt-in Ethernet, USB
+l17 Timers (16/32 bits, 180MHz)
+l3x12 bits ADCs (3x2.4 MSPS, 24 channels )
+l21 communication interfaces (SPI, I2C, I2S…)
+lCamera interface, LCD interface, DRAM interface…
+lRTC, CRC, Random generator…
+l…
+
+ES, NLT 2024 14Vi điều khiển STM32F429ZI: chân vào ra
+❑144 chân LQFP
+❑Các cổng: PA, PB, PC, PD, PE, PF, PG
+❑Mỗi cổng gồm nhiều chân, mỗi chân có nhiều chức năng
+
+
+ES, NLT 2024 15Vi điều khiển STM32F429ZI: chức năng các chân
+
+
+ES, NLT 2024 16Bài tập: STM32F429ZIT6
+❑Đọc datasheet của chip STM32F429ZIT6 và cho biết
+lChip có bao nhiêu cổng vào ra?
+lMỗi cổng có bao nhiêu chân vào ra?
+lChip hoạt động ở điện áp bao nhiêu Volt?
+
+ES, NLT 2024 17Kit phát triển STM32F429I -DISCOVERY
+❑STM32F429ZIT6 ARM Cortex -M4
+❑2 MB flash, 256 KB SRAM
+❑8MB SDRAM
+❑On-board ST-Link debugger
+❑2.4” QVGA touch LCD
+❑6 LEDs (2 user LEDs )
+❑3 axis gyros
+
+
+ES, NLT 2024 18Kit phát triển STM32F429I -DISCOVERY
+❑Sơ đồ khối phần cứng
+
+
+ES, NLT 2024 19Kit phát triển STM32F429I -DISCOVERY
+❑Các linh kiện mặt trên
+
+
+ES, NLT 2024 20Kit phát triển STM32F429I -DISCOVERY
+❑Các linh kiện mặt dưới
+
+
+ES, NLT 2024 21Kit phát triển STM32F429I -DISCOVERY
+❑Các tín hiệu nối ra header mở rộng
+
+
+ES, NLT 2024 22Bài tập
+❑Đọc tài liệu User manual và Sơ đồ mạch của kit. Cho 
+biết các thông tin:
+lCác đèn LED LD1 –LD6 được điều khiển bởi tín hiệu nào hoặc 
+bởi chân nào của chip STM32F429?
+lCác nút bấm B1 và B2 tác động đến chân nào của STM32F429? 
+Chức năng của các nút này?
+lTín hiệu nào trên các header mở rộng P1 và P2 được nối với 
+Touch Panel?
+lTín hiệu nào trên các header mở rộng P1 và P2 được nối với IC 
+gyroscope I3G4250D?
+lTín hiệu nào trên các header mở rộng P1 và P2 không được nối 
+với ngoại vi nào trên mạch và có thể được dùng tự do?
+
+ES, NLT 2024 23Ghép nối với GPIO ( General Purpose Input /Output )
+❑GPIO là ngoại vi cơ bản nhất của các vi điều khiển.
+❑GPIO gồm các GIOP pin (chân vào ra) có thể điều khiển 
+độc lập để output giá trị logic 0 hoặc 1, tương ứng điện 
+áp mức thấp hoặc cao.
+❑Một nhóm GPIO pin được tổ chức thành một cổng ( Port). 
+Mỗi portthường gồm 8/16 chân.
+❑GPIO pin ở một trong 2 trạng thái: input hoặc output
+lInput : nhận dữ liệu từ mạch ngoài.
+lOutput : truyền dữ liệu ra mạch ngoài.
+❑GPIO có thể được dồn kênh với các chức năng khác.
+
+ES, NLT 2024 24Ghép nối với GPIO (General Purpose Input/Output)
+❑Các chế độ hoạt động của GPIO pin
+
+
+ES, NLT 2024 25Cấu trúc của GPIO pin
+❑Tham khảo: STM32F429 reference
+
+
+ES, NLT 2024 26Cấu trúc của GPIO pin
+❑Các chế độ hoạt động chính
+Nếu đọcvào từ một output GPIO pin thì sao?
+Nếu ghira một input GPIO pin thì sao?
+
+ES, NLT 2024 27Lập trình với GPIO
+❑Mỗi cổng GPIO được điều khiển bởi các thanh ghi 32 bit:
+lBốn thanh ghi cấu hình: 
+-GPIOx_MODER ,
+-GPIOx_OTYPER , 
+-GPIOx _OSPEEDR,  
+-GPIOx _PUPDR
+lHai thanh ghi dữ liệu: 
+-GPIOx _IDR, 
+-GPIOx _ODR
+lThanh ghi set/reset: GPIOx_BSRR
+lThanh ghi khóa: GPIOx_LCKR
+lHai thanh ghi lựa chọn chức năng mở rộng: 
+-GPIOx_AFRH , 
+-GPIOx_AFRL
+
+ES, NLT 2024 28Lập trình với GPIO
+❑Rất khó “nhớ” đầy đủ thông tin về các thanh ghi điều 
+khiển GPIO, khó lập trình trực tiếp với thanh ghi
+❑Các thư viện lập trình
+lLL: điều khiển trực tiếp mức thấp, nhanh nhưng kém khả 
+chuyển, thực ra là các hàm inline làm việc trực tiếp với thanh 
+ghi.
+lHAL: điều khiển mức cao hơn, khả chuyển và tương thích tốt 
+hơn.
+
+ES, NLT 2024 29Lập trình với GPIO
+❑Các hàm HAL_GPIO
+lTham khảo User manual STM32F4 HAL & low level drivers
+
+
+ES, NLT 2024 30Lập trình với GPIO
+❑Các hàm LL_GPIO
+lTham khảo User manual STM32F4 HAL & low level drivers
+
+
+ES, NLT 2024 31Môi trường lập trình
+❑Dành cho MCU củaST Microelectronics
+❑STM32 CubeIDE : IDE + compiler + debugger
+❑STM32CubeF4 : driver + library
+❑ST-LINK009: USB driver
+
+ES, NLT 2024 32VD 1: Hello World
+❑Mục tiêu:
+lTạo project lập trình cho STM32F4
+lCấu hình GPIO và bật 1 đèn LED
+❑Đọc filemanual của kit, tìm hiểu các ngoại vi sau nối vào 
+chân nào của CPU
+lCác đèn LED3, LED4
+lNút bấm USER_BUTTON 
+
+ES, NLT 2024 33Tạo project với CubeIDE
+❑Chọn New → STM32 Project  →MCU/MPU Selector
+lTìm STM32F429ZIT6 trong danh sách
+
+
+ES, NLT 2024 34Tạoproject
+❑Tên project tùy chọn, firmware pack age V1.28.0
+
+
+ES, NLT 2024 35Cấu hình  chân  chip
+❑Cần cấuhình chân chip (PG13 vàPG14) đểđiều khiển 2 
+đènLED3 vàLED4.
+❑Chọn System Core , mục GPIO:
+lCấu hình chân  PG13, PG14  làGPIO_Output
+❑Bấm Ctrl+S→lưu thành file*.ioc vàtựsinh mãnguồn
+
+ES, NLT 2024 36Cấu hình  GPIO
+❑Output, push -pull, Low
+
+
+ES, NLT 2024 37Thêm  mã nguồn  cho hàm main
+/* Reset of all peripherals, Initializes the Flash 
+interface and the Systick. */
+HAL_Init ();
+/* Initialize all configured peripherals */
+MX_GPIO_Init ();
+/* Write 1 to GPIO → turn LED ON */
+HAL_GPIO_WritePin (GPIOG, GPIO_PIN_13|GPIO_PIN_2, 
+GPIO_PIN_SET);
+
+ES, NLT 2024 38Tảivàchạy chương trình
+❑Run --> Run as STM32 CortexM C/C++ Application
+❑Cắm mạch vàocổng USB củamáy tính, chọn Debugger
+làSWD, ST -LINK, bấm Scan đểtìmS/N
+
+
+ES, NLT 2024 39VD 2: nháy  LED
+❑Mục tiêu
+lGiống  VD 1
+lSử dụng  hàm delay để bật/tắt LED theo chu kỳ
+
+ES, NLT 2024 40Mã nguồn  main loop
+while (1)
+  {
+ HAL_Delay (500);
+ HAL_GPIO_WritePin (GPIOG, GPIO_PIN_ 13, GPIO_PIN_SET);
+ HAL_Delay (500);
+ HAL_GPIO_WritePin (GPIOG, GPIO_PIN_ 13, GPIO_PIN_RESET);
+  }
+
+ES, NLT 2024 41Bài tập 1: Ghép nối LED đơn với GPIO
+❑Lắp mạch trên breadboard theo sơ đồ dưới đây. 
+lLựa chọn chân vào ra phù hợp trên mạch STM32F429DISC 
+(xem datasheet mạch).
+lNối chân tương ứng từ mạch lên LED trên breadboard .
+❑Lập trình để 2 đèn LED nháy lệch nhau với tần số 2 Hz.
+lCấu hình GPIO
+lLập trình trong hàm main ()
+
+
+ES, NLT 2024 42Breadboard
+Chú ý: vị trí không có kết nối
+
+ES, NLT 2024 43Bài tập 2: Ghép nối LED 7 thanh
+❑Module LED 7 thanh 5161AS  (common -cathode)
+
+
+ES, NLT 2024 44Bài tập 2: Ghép nối LED 7 thanh
+❑Lắp mạch ghép nối module LED 7 thanh theo sơ đồ.
+lTùy chọn chân nối ra LED.
+❑Lập trình hiển thị lần lượt các số 0 đến 9.
+lChú ý: nên tổ chức thành driver /object riêng.
+
+
+ES, NLT 2024 45Bài tập 3: Ghép nối dãy LED 7 thanh
+❑Dãy LED 7 thanh gồm nhiều module LED 7 thanh ghép 
+lại để hiển thị số nhiều chữ số.
+❑Nguyên tắc hoạt động: quét LED
+lPhần cứng: 
+-Các module dùng chung data bus.
+-Từng module được điều khiển bật/tắt bằng các bitriêng rẽ.
+lPhần mềm:
+-Hiển thị lần lượt từng module , với giá trị chữ số tương ứng.
+-Quét lặp đi lặp lại với tần số và thời gian hiển thị trên từng module
+phù hợp →Kết hợp với hiện tượng lưu ảnh trên võng mạc thì 
+người sẽ nhìn thấy như là cả dãy hiển thị đồng thời.
+
+ES, NLT 2024 46Bài tập 3: Ghép nối dãy LED 7 thanh
+❑Transistor 2N2222a: NPN transistor để điều khiển bật/tắt 
+module LED 7 thanh
+
+
+ES, NLT 2024 47Bài tập 3: Ghép nối dãy LED 7 thanh
+❑Lắp mạch như sơ đồ (tự chọn 10 chân điều khiển).
+❑Lập trình để hiển thị số có 2 chữ số.
+
+
+ES, NLT 2024 48Bài tập 3: Ghép nối dãy LED 7 thanh
+❑Tham khảo cách cắm trên breadboard
+
+
+ES, NLT 2024 49Bài tập 4: Ghép nối với nút bấm dùng polling
+❑Lập trình để điều khiển đèn ở PG13 theo trạng thái nút 
+bấm B1
+lNếu nút được bấm: đèn sáng
+lNếu nút được nhả: đèn tắt
+❑Chú ý:
+lNút bấm B1 được nối với chân PA0.
+lCần cấu hình PA0 ở chế độ input và dùng hàm đọc giá trị PA0 
+để biết trạng thái nút bấm hay nhả.
+
+ES, NLT 2024 50Ghép nối ngắt
+❑Ngắt (Interrupt) là hoạt động cực kỳ quan trọng của CPU, cho phép 
+CPU phát hiện và thực thi đoạn code tương ứng khi có yêu cầu từ 
+ngoại vi.
+❑Sự kiện (Event) tương tự như ngắt, nhưng cho phép kích hoạt một 
+tính năng phần cứng thay vì thực thi code.
+❑STM32F4 có rất nhiều nguồn ngắt, quản lý chung bởi mạch điều 
+khiển ngắt NVIC
+lCác chân GPIO , các ngoại vi ,…
+lSysTick, NMI .
+l91 nguồn ngắt lập trình được, 16 mức ưu tiên
+
+
+ES, NLT 2024 51Bài tập
+❑Xem Table 63. Vector table for STM32F42xxx “RM0090 
+Reference” và liệt kê các vector ngắt có trong 
+STM32F42xxx 
+
+ES, NLT 2024 52Bài tập
+❑Ngắt ngoài EXTI là gì?
+❑Có bao nhiêu ngắt ngoài có thể hoạt động cùng lúc?
+❑Đọc trang 383 “RM0090 Reference” và mô tả cách thiết 
+lập thông số cho ngắt ngoài
+
+ES, NLT 2024 53Bài tập: Ghép nối ngắt
+❑Ví dụ: ghép nối ngắt với chân PA0 để bật tắt đèn LED 
+khi bấm Blue button
+❑Cấu hình chân PA0 là GPIO_EXTI0
+lĐặt mode : External Interrupt Mode withRising and Falling edge
+❑Enable hàm xử lý ngắt trong NVIC
+❑Lập trình hàm xử ngắt 
+void EXTI0_IRQHandler (void)
+
+ES, NLT 2024 54
+Bài tập: Ghép nối ngắt
+❑Cấu hình ngắt cho chân PA0, và GPIO_Output cho 
+PG13, PG14
+
+
+ES, NLT 2024 55Bài tập: Ghép nối ngắt
+❑Lập trình hàm xử lý ngắt
+❑Hoạt động:
+lHàm MX_GPIO_ Init : cấu hình chế độ PA0: ngắt ở sườn dương 
+(rising edge ).
+lHàm EXTI0_IRQHandler : gọi khi xảy ra ngắt.
+
+
+ES, NLT 2024 56Ghép nối timer
+❑Timer: bộ đếm thời gian bằng phần cứng, dùng để tạo ra 
+các sự kiện chính xác theo thời gian.
+❑Ứng dụng của timer: rất nhiều!
+lĐịnh thời: tạo ra sự kiện, kích hoạt chức năng theo thời gian 
+hoặc tần số định trước.
+-Điều khiển ADC, DAC, wake -up low power CPU,...
+lĐo thời gian: đo khoảng cách theo thời gian giữa hai sự kiện 
+liên tiếp.
+lPulse Width Modulation (PWM).
+lĐiều khiển động cơ , ghép nối encoder...
+lĐiều khiển mạch chuyển đổi nguồn (Digital Power Converter).
+l...
+❑STM32F429: 17 timers (trang 35 -36 Datasheet)
+lAdvanced, General purpose, Basic, Watchdogs, Systick.
+
+ES, NLT 2024 57Ghép nối timer
+❑Nguyên tắc hoạt động:
+lThành phần:
+-Nguồn tạo timer clock: từ clock hệ thống hoặc từ nguồn ngoài.
+-Thanh ghi bộ đếm timer.
+lỨng với mỗi xung của timer clock, bộ đếm của timer tăng dần.
+lKhi bộ đếm bị tràn hoặc so sánh bằng giá trị ngưỡng nào đó:
+-Timer tạo event để kích hoạt phần cứng khác hoạt động,
+-Hoặc timer sinh ra ngắt gửi đến CPU, kích hoạt hàm xử lý ngắt.
+❑Lập trình với Timer: sử dụng các API của HAL hoặc LL
+lHAL_TIM (Time Base, Input Capture, Output Compare, PWM...)
+lLL_TIM, LL_LPTIM
+lHAL_WWDG, LL_WWDG
+
+ES, NLT 2024 58Basic timer: TIM6 và TIM7
+❑Định thời với prescaler và auto -reload register (16 bit).
+❑Có thể kích hoạt ngắt/DMA/DAC.
+❑Chế độ định thời cơ bản: clock đầu vào được chia cho 2 
+tham số trước khi tạo interrupt/event.
+-Prescaler (16 bit)
+-Counter period (16 bit)
+Tần số ngắt timer = fAPB/ (Prescaler+1) / (Counter Period + 1)
+
+
+ES, NLT 2024 59Basic timer: TIM6 và TIM7
+❑API: HAL_TIM_Base
+lHAL_TIM_Base_Init ()
+lHAL_TIM_Base_DeInit ()
+lHAL_TIM_Base_MspInit ()
+lHAL_TIM_Base_MspDeInit ()
+lHAL_TIM_Base_Start ()
+lHAL_TIM_Base_Stop ()
+lHAL_TIM_Base_Start_IT ()
+lHAL_TIM_Base_Stop_IT ()
+lHAL_TIM_Base_Start_DMA ()
+lHAL_TIM_Base_Stop_DMA ()
+
+ES, NLT 2024 60Ghép nối timer
+❑Bài tập
+lThiết lập clock hệ thống ở 180 MHz
+lThiết lập cho Timer 6 chạy với chu kỳ 5 ms
+lLập trình để đèn nháy với chu kỳ 1 Hz
+
+ES, NLT 2024 61Ghép nối timer : cấu hình system clock
+❑Đặt HSE là Crystal /Ceramic Resonator để nhận nguồn 
+clock đầu vào từ chip thạch anh 8 MHz
+
+
+ES, NLT 2024 62Ghép nối timer : cấu hình system clock
+❑Thiết lập tốc độ clock cho CPU và ngoại vi
+lHCLK: 180 MHz (cho CPU)
+lAPB1, APB2: 90 MHz
+
+
+ES, NLT 2024 63Ghép nối timer : cấu hình timer 6
+❑Activate TIM6
+❑Prescaler = 89, Counter Period = 99
+❑Frequency = 90 MHz / 90 / 100 = 10 KHz
+
+
+ES, NLT 2024 64Ghép nối timer : cấu hình timer 6
+❑Bật ngắt của TIM6 trong NVIC settings
+
+
+ES, NLT 2024 65Ghép nối timer : lập trình xử lý sự kiện timer 6
+❑Cho phép timer 6 chạy
+
+
+ES, NLT 2024 66Ghép nối timer : lập trình xử lý sự kiện timer 6
+❑Khai báo biến global tim6_count, extern ở file_it.c
+
+
+ES, NLT 2024 67Ghép nối timer
+❑Bài tập
+lLập trình để phát hiện sự kiện nháy đúp(double click) trên nút 
+Blue Button (PA0) và bật/tắt đèn LED khi có nháy đúp.
+lNháy đúp: 2 lần bấm liên tiếp cách nhau không quá 300 ms.
+❑Code tham khảo:
+
+
+ES, NLT 2024 68Bài tập
+❑Ghép nối STM32F429 với cảm biến siêu âm HC -SR04.
+❑Lập trình để mỗi lần nút Blue button được bấm thì mạch 
+đo khoảng cách từ cảm biến đến vật cản một lần.
+Cần đo độ rộng xung này
+
+ES, NLT 2024 69Ghép nối cảm biến siêu âm HC -SR04
+❑Sơ đồ mạch
+lHC-SR04 VCC: 5V
+lHC-SR04 GND: GND
+lHC-SR04 Trig: STM32F429 GPIO D14
+lHC-SR04 Echo : STM32F429 GPIO D15
+❑Cấu hình STM32F429
+lD14: GPIO_Output , để tạo xung Trig.
+lD15: GPIO_EXTI15, Rising edge and Falling edge để bắt ngắt ở 
+cả sườn lên và sườn xuống.
+lBật ngắt của D15 trong NVIC, xử lý ngắt để đo độ rộng xung
+
+ES, NLT 2024 70Ghép nối cảm biến siêu âm HC -SR04
+❑Tạo xung Trigkhi bấm nút: hàm xử lý ngắt EXTI0
+lChú ý: không nên dùng HAL_Delay trong hàm xử lý ngắt vì 
+HAL_Delay dùng timer , có thể độ ưu tiên thấp hơn.
+
+
+ES, NLT 2024 71Ghép nối cảm biến siêu âm HC -SR04
+❑Đo độ rộng xung: hàm xử lý ngắt EXTI15_10
+lChú ý: bắt ở cả sườn âm và sườn dương.
+lĐo độ rộng xung đo bằng timer 6.
+❑Hoàn thiện code để tính khoảng cách
+
+
+ES, NLT 2024 72Bài tập: Ghép nối cảm biến siêu âm HC -SR04
+❑Dựa trên bài tập trước, phát triển thêm tính năng mới.
+❑Gọi X là khoảng cách từ cảm biến đến vật cản. Đo X liên 
+tục và xử lý:
+lNếu X < 20 cm: bật đèn đỏ cảnh báo. Ngược lại thì đèn đỏ tắt.
+lNếu X > 50 cm: bật đèn xanh. Ngược lại thì đèn xanh tắt.
+lNếu X trong khoảng từ 20 đến 50 cm: đèn xanh sáng mờ, độ 
+sáng tỷ lệ nghịch với X
+-X = 50 cm: đèn xanh sáng nhất.
+-X = 20 cm: đèn xanh tối hoàn toàn.
+
+ES, NLT 2024 73Ghép nối LCD 1602
+❑LCD 1602:
+lMàn hình ký tự
+l2 hàng , 16 cột
+❑Sơ đồ khối:
+73
+
+
+ES, NLT 2024 74Sơ đồ chân LCD 16x2
+Chú ý: chỉnh độ tương phản
+74
+Pin Number Symbol Pin Function
+1 VSS Ground
+2 VCC +5v
+3 VEE Contrast adjustment (VO)
+4 RS Register Select. 
+0:Command, 1: Data
+5 R/W Read/Write
+R/W=0: Write 
+R/W=1: Read
+6 EN Enable. Falling edge triggered
+7 D0 Data Bit 0
+8 D1 Data Bit 1
+9 D2 Data Bit 2
+10 D3 Data Bit 3
+11 D4 Data Bit 4
+12 D5 Data Bit 5
+13 D6 Data Bit 6
+14 D7 Data Bit 7/Busy Flag
+15 A/LED+ Back -light Anode(+)
+16 K/LED -Back -Light Cathode( -)
+
+ES, NLT 2024 75Timing diagram
+❑Thao tác ghi
+lRS = 1: dữ liệu (mã ký tự)
+lRS = 0: command
+75
+
+
+ES, NLT 2024 76Các bước  lập trình  ghép  nối LCD
+❑Bước  1: Gửi lệnh cấu hình làm việc cho LCD
+lR/W = 0 ( write)
+lRS = 0 (command)
+❑Bước  2: Hiển thị kýtựtrên LCD
+lR/W = 0 (write )
+lRS = 1 (data)
+76
+
+ES, NLT 2024 77Hàm  gửi lệnh điều khiển (chế độ 8 bit)
+void LCD_Send_Command (unsigned char x)
+{
+ LCD_DATA=x; //Ma lenh
+ RS=0; //Chon thanh ghi lenh
+ RW=0; //De ghi du lieu
+ EN=1;
+ Delay_ms (1);
+ EN=0;  
+ Delay_ms (1); 
+ EN=1;    
+}
+77
+
+ES, NLT 2024 78Hàm  gửi ký tự(chế độ 8 bit)
+void LCD_Write_One_Char (unsigned char c)
+{
+ LCD_DATA=c; //Gia tri du lieu  
+ RS=1; //Chon thanh ghi du lieu
+ RW=0; //Ghi du lieu
+ EN=1;
+ Delay_ms (1); 
+ EN=0;
+ Delay_ms (1); 
+ EN=1;
+}
+78
+
+ES, NLT 2024 79Tập lệnh điều khiển LCD
+79
+
+
+ES, NLT 2024 80Hàm khởi tạo LCD
+void LCD_init ()
+{
+ //Chon che do 5x7 pixel, 2 lines 
+ LCD_Send_Command (0x38);   
+//Bat hien thi, nhap nhay con tro 
+ LCD_Send_Command (0x0E); 
+LCD_Send_Command (0x01); //Xoa man hinh 
+ LCD_Send_Command (0x80); //Ve dau dong 
+}
+80
+
+ES, NLT 2024 81Bài tập: ghép nối LCD 1602
+❑Lắp mạch theo sơ đồ:
+❑Đọc hiểu mã nguồn các hàm
+lGửi lệnh ra LCD
+lGửi ký tự ra LCD
+❑Viết chương trình hiển thị 2 
+dòng text trên màn hình LCD
+Hello K67 ITxxxx
+****************
+❑Lập trình thêm hiệu ứng cho 
+màn hình chạy dần sang phảiSTM32F4 LCD 1602
+D0 GPIO D14
+D1 GPIO D15
+D2 GPIO D12
+D3 GPIO D13
+D4 GPIO D10
+D5 GPIO D11
+D6 GPIO D8
+D7 GPIO D9
+RW GPIO G2
+RS GPIO G3
+E GPIO G4
+VDD 5V
+VSS GND
+VEE/VO GND
+A 5V
+K GND
+
+ES, NLT 2024 82Bài tập: ghép nối LCD 1602
+❑Kết hợp với bài tập ghép nối cảm biến siêu âm, đọc liên 
+tục khoảng cách từ cảm biến đến vật cản và hiển thị lên 
+màn hình LCD.
+
+ES, NLT 2024 83Bài tập: ghép nối LCD 1602
+❑Viết chương trình hiển thị Đồng hồ đếm giờ trên màn 
+hình LCD theo khuôn dạng. 
+[hh]:[mm]:[ss]:[s10]
+s10: phần mười giây
+❑Chú ý:
+lThời gian được đo chính xác bằng timer 6.

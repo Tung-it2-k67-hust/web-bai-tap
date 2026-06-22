@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hệ nhúng - Chương 6</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --primary: #3b82f6; /* Blue */
+            --primary-hover: #2563eb;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --domain-bg: #eff6ff;
+            --domain-border: #bfdbfe;
+            --domain-text: #1e40af;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .nav-link.inactive {
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+
+        .nav-link.inactive:hover {
+            background: #dbeafe;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-item input[type="radio"]:checked + .option-label {
+            border-color: var(--primary);
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .question-card.answered.correct .option-item input[type="radio"]:checked + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .question-card.answered.wrong .option-item input[type="radio"]:checked + .option-label {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .question-card.answered .option-item input[type="radio"][data-is-correct="true"] + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            border-width: 2px;
+        }
+        
+        .feedback-area {
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .correct-badge { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+        .wrong-badge { background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+        .domain-knowledge {
+            background: var(--domain-bg);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 4px 8px 8px 4px;
+            color: var(--domain-text);
+            line-height: 1.6;
+        }
+
+        .domain-knowledge strong {
+            color: var(--primary-hover);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 3px solid var(--primary);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 0px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="trac_nghiem.html" class="nav-link inactive">📚 C.1: Tổng hợp</a>
+        <a href="trac_nghiem_chap2.html" class="nav-link inactive">🔬 C.2: Phần cứng</a>
+        <a href="trac_nghiem_chap3.html" class="nav-link inactive">⚡ C.3: Cortex-M4</a>
+        <a href="trac_nghiem_chap4.html" class="nav-link inactive">📡 C.4: Truyền thông</a>
+        <a href="trac_nghiem_chap5.html" class="nav-link inactive">🌍 C.5: Thế giới thực</a>
+        <a href="trac_nghiem_chap6.html" class="nav-link active">⚙️ C.6: FreeRTOS & UI</a>
+        <a href="trac_nghiem_chap7.html" class="nav-link inactive">♾️ C.7: Arduino & ESP32</a>
+    </div>
+
+    <h1>Kiểm tra chuyên sâu: Hệ Nhúng</h1>
+    <p class="subtitle">
+        <b>Chương 6 - Hệ điều hành FreeRTOS và Đồ họa TouchGFX</b><br>
+        15 câu hỏi xoáy sâu vào Multitasking, Context Switch, CMSIS, Queue, và GUI.<br>
+        <i>Bao gồm giải thích "Domain Knowledge" về lỗi kinh điển khi lập trình OS.</i>
+    </p>
+
+    <div id="quiz-form"></div>
+
+    <button type="button" class="btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Hiển thị Kiến thức mở rộng</button>
+
+    <div id="result-box" class="result-container">
+        <h2>Kết Quả Của Bạn</h2>
+        <div class="result-score" id="score-display">0/15</div>
+        <p id="score-message" style="font-size: 1.2rem; font-weight: 500;"></p>
+        <button class="btn-submit" style="width: auto; margin: 1.5rem auto 0; padding: 0.8rem 2.5rem;" onclick="location.reload()">Làm lại bài này</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Kiến trúc phần mềm CMSIS (Cortex Microcontroller Software Interface Standard) do đơn vị nào phát triển và mục đích cốt lõi là gì?",
+            options: [
+                "A. Do STMicroelectronics phát triển để độc quyền dòng chip STM32.",
+                "B. Do ARM Ltd phát triển để cung cấp một bộ giao diện lập trình chung (API) chuẩn hóa cho TẤT CẢ các chip lõi Cortex-M, bất kể hãng nào sản xuất (ST, NXP, TI...).",
+                "C. Do Microsoft phát triển để cài Windows lên hệ nhúng.",
+                "D. Do cộng đồng nguồn mở viết để mô phỏng MCU trên máy tính."
+            ],
+            correct: 1,
+            domain: "CMSIS là 'chìa khóa' giúp mã nguồn của bạn có tính khả chuyển (Portability). Nhờ CMSIS-CORE, lệnh bật/tắt ngắt NVIC trên chip STM32 hoàn toàn y hệt như trên chip NXP LPC. Điều này giúp các lập trình viên không phải học lại từ đầu mỗi khi chuyển sang dùng vi điều khiển của hãng khác, miễn là chip đó mang lõi ARM Cortex."
+        },
+        {
+            q: "Trong hệ sinh thái CMSIS, gói thư viện <code>CMSIS-RTOS</code> đóng vai trò gì?",
+            options: [
+                "A. Nó là một hệ điều hành thực sự do ARM viết ra để đánh bại FreeRTOS.",
+                "B. Nó cung cấp các thuật toán Neural Network và Trí tuệ nhân tạo.",
+                "C. Nó là một lớp 'Vỏ bọc' (Wrapper/Interface) generic. Cho phép bạn gọi các hàm OS chung, mã nguồn sẽ tự liên kết chìm xuống hệ điều hành thực tế bên dưới (như FreeRTOS, RTX).",
+                "D. Nó dùng để giải mã tín hiệu âm thanh kỹ thuật số."
+            ],
+            correct: 2,
+            domain: "Khi dùng STM32CubeIDE với FreeRTOS, phần code sinh ra thực chất sử dụng hàm của CMSIS-RTOS v2 (Ví dụ: `osDelay()`, `osThreadNew()`). CMSIS-RTOS là một lớp bọc. Điều này cực kỳ lợi hại: Nếu ngày mai bạn không thích FreeRTOS nữa và muốn đổi sang Keil RTX5, bạn KHÔNG CẦN sửa lại một dòng code C nào trên tầng Ứng dụng cả, vì các API của CMSIS vẫn giữ nguyên."
+        },
+        {
+            q: "Tại sao trong các dự án phức tạp, kỹ sư nhúng luôn chọn sử dụng Hệ điều hành thời gian thực (như FreeRTOS) thay vì phương pháp Vòng lặp chính truyền thống (Super-loop / Polling)?",
+            options: [
+                "A. Vì FreeRTOS giúp giảm thiểu lượng RAM tiêu thụ xuống còn 0.",
+                "B. Để triển khai mô hình Đa luồng (Multi-threading). Tránh việc một chức năng bị đứng (như đợi dữ liệu UART) làm treo cứng toàn bộ các tính năng khác (như LED, nút bấm).",
+                "C. Vì sử dụng OS sẽ ép vi điều khiển chạy ở xung nhịp cao hơn thông số phần cứng.",
+                "D. Để kết nối tự động với mạng 5G."
+            ],
+            correct: 1,
+            domain: "Trong mô hình Super-loop truyền thống (`while(1)` trong main), CPU thực thi tuần tự từ trên xuống dưới. Nếu hàm đọc cảm biến bị 'kẹt' mất 5 giây, thì 5 giây đó các nút bấm sẽ bị liệt hoàn toàn. <b>FreeRTOS</b> biến CPU thành ảo giác 'chạy song song'. Nếu một Task bị kẹt, hệ điều hành lập tức cướp CPU giao cho Task khác, hệ thống lúc nào cũng mượt mà, phản hồi tức thời."
+        },
+        {
+            q: "Vòng đời của một Task trong FreeRTOS luôn luân chuyển qua 4 trạng thái (State) cơ bản nào?",
+            options: [
+                "A. Ready, Running, Blocked, Suspended.",
+                "B. Start, Stop, Pause, Fast-forward.",
+                "C. Compiling, Linking, Debugging, Flashing.",
+                "D. Idle, Active, Sleep, Deep Sleep."
+            ],
+            correct: 0,
+            domain: "<b>1. Running:</b> Task đang nắm giữ CPU và thực thi lệnh. <b>2. Ready:</b> Task đã sẵn sàng chạy, nhưng đang xếp hàng đợi vì có Task ưu tiên cao hơn đang chiếm CPU. <b>3. Blocked:</b> Task đang tự động chờ (như `osDelay()`) hoặc đợi tin nhắn. Nó không tốn 1 chu kỳ CPU nào. <b>4. Suspended:</b> Task bị đưa vào 'nhà đá', bị ngắt hoàn toàn khỏi bộ lập lịch cho đến khi có lệnh gọi thức dậy."
+        },
+        {
+            q: "Trong FreeRTOS, cơ chế phân bổ thời gian CPU 'Pre-emptive' (Chấp nhận trưng dụng/Ngắt quyền) của Bộ lập lịch (Scheduler) có nghĩa là gì?",
+            options: [
+                "A. Task nào đến trước sẽ chạy đến cùng, không ai được cắt ngang.",
+                "B. CPU chia đều thời gian cho tất cả các task bất kể ưu tiên.",
+                "C. Khi một Task có Độ ưu tiên cao (High Priority) chuyển sang trạng thái Ready, nó sẽ lập tức cướp quyền CPU, ép Task đang chạy (ưu tiên thấp hơn) phải dừng lại và nhường chỗ.",
+                "D. Giao quyền điều khiển cho người dùng tự bấm nút chọn Task."
+            ],
+            correct: 2,
+            domain: "Pre-emptive là linh hồn của Hệ điều hành Thời gian thực (Real-Time). Giả sử Task Ghi Log (Low priority) đang mải miết ghi thẻ SD. Đột ngột cảm biến phát hiện Rơi (Fall Detection) sinh ngắt, đánh thức Task Xử lý Khẩn cấp (High priority). Pre-emptive Scheduler sẽ LẬP TỨC đá văng Task Ghi Log ra khỏi CPU, ném nó về trạng thái Ready, và bơm Task Khẩn cấp vào chạy liền. Mọi thứ diễn ra trong micro-giây."
+        },
+        {
+            q: "Đây là câu hỏi SINH TỬ khi lập trình FreeRTOS: Tại sao bạn TUYỆT ĐỐI KHÔNG BAO GIỜ được gọi hàm <code>HAL_Delay()</code> bên trong một Task?",
+            options: [
+                "A. Vì nó sẽ làm hỏng module SysTick của phần cứng.",
+                "B. Vì <code>HAL_Delay()</code> là hàm vòng lặp vô ích (Polling). Nó bắt CPU chạy vòng vòng mà không giải phóng quyền ưu tiên, khiến các Task có độ ưu tiên thấp hơn bị 'chết đói' (Starvation) không bao giờ được chạy.",
+                "C. Trình biên dịch IDE sẽ xóa file code của bạn.",
+                "D. Nó làm tăng điện áp của vi điều khiển gây cháy nổ."
+            ],
+            correct: 1,
+            domain: "<code>HAL_Delay(1000)</code> bắt CPU ngồi đếm số từ 1 đến 1000. Trong 1 giây đó, CPU bị khóa chặt vào Task này. Trái lại, hàm của hệ điều hành là <code>osDelay(1000)</code> hoạt động rất thông minh: Khi bạn gọi nó, OS nói 'Ok, bạn đi ngủ 1 giây đi', ném Task vào trạng thái Blocked, rồi GIAO CPU CHO TASK KHÁC chạy. Do đó, xài `HAL_Delay` trong OS là hành động tự sát phần mềm!"
+        },
+        {
+            q: "Cơ chế 'Context Switch' (Chuyển đổi ngữ cảnh) của Hệ điều hành là quá trình dừng Task A và nạp Task B vào CPU. Quá trình này sẽ KHÔNG xảy ra ở khoảnh khắc nào dưới đây?",
+            options: [
+                "A. Khi Task A gọi hàm <code>osDelay()</code>.",
+                "B. Khi nhịp đồng hồ định kỳ SysTick Tick báo giờ.",
+                "C. Khi gọi hàm vòng lặp `while(1) { }` rỗng hoặc <code>HAL_Delay()</code>.",
+                "D. Khi một Semaphore/Queue được cấp phát cho Task ưu tiên cao hơn."
+            ],
+            correct: 2,
+            domain: "Context Switch tốn công sức (Push hàng chục thanh ghi vào Stack của Task cũ, Pop thanh ghi từ Stack của Task mới ra CPU). Hệ điều hành chỉ thực hiện Context Switch khi có 'Sự kiện': Gọi Delay của OS, có Ngắt, có Data gửi qua Queue, hoặc hết Slot thời gian (Round-robin tick). Việc chạy vòng lặp vô tận không tự sinh ra sự kiện gì cả, dẫn đến CPU bị giam cầm vĩnh viễn trong Task đó."
+        },
+        {
+            q: "Trong Hệ điều hành đa nhiệm (Multi-tasking), phần cứng 'SysTick' (System Tick Timer) đóng vai trò gì yếu nhân gì?",
+            options: [
+                "A. Cung cấp xung nhịp để quét màn hình LCD.",
+                "B. Là 'nhịp đập trái tim' của hệ điều hành. Cứ mỗi 1ms nó sinh ra một Ngắt (Interrupt) để đánh thức Bộ lập lịch (Scheduler) kiểm tra xem có ai cần chuyển đổi ngữ cảnh không.",
+                "C. Quản lý việc sạc và xả pin của bo mạch.",
+                "D. Đóng vai trò là bộ nhớ Flash ảo."
+            ],
+            correct: 1,
+            domain: "Sẽ thế nào nếu hai Task có CÙNG độ ưu tiên và đều chạy `while(1)`? Ai sẽ chia phần CPU? Câu trả lời là SysTick. SysTick là một Timer phần cứng chìm sâu trong nhân Cortex-M. Cứ đúng 1ms (Tùy cấu hình Tick rate), nó đánh kẻng 1 lần. OS chui vào hàm ngắt SysTick, đóng băng Task A, bế Task B vào chạy. 1ms sau lại đánh kẻng, bế Task A vào. Kỹ thuật này gọi là Round-Robin Scheduling."
+        },
+        {
+            q: "Để truyền dữ liệu cực kỳ an toàn giữa 2 Task (Ví dụ: Task Đọc nhiệt độ -> Task Gửi WiFi), cơ chế IPC (Inter-Process Communication) nào trong FreeRTOS là lựa chọn tiêu chuẩn?",
+            options: [
+                "A. Sử dụng chung một biến mảng Global bình thường không bảo vệ.",
+                "B. Cắm thẻ nhớ SD card vào mạch, ghi file txt rồi đọc lại.",
+                "C. Gửi dữ liệu qua hệ thống Message Queue.",
+                "D. Gửi email lên đám mây rồi tải về."
+            ],
+            correct: 2,
+            domain: "Nếu dùng biến Global thông thường, có thể xảy ra thảm họa Data Corruption (Race condition): Task A mới ghi được nửa biến Float thì bị Pre-empt, Task B nhảy vào đọc nửa dữ liệu mới ghép với nửa dữ liệu cũ sinh ra rác. <b>Message Queue</b> là cấu trúc dữ liệu xịn sò của OS, nó chứa dữ liệu theo cơ chế FIFO, tự động khóa truy cập an toàn, và đặc biệt là Task đọc Queue có thể đi ngủ (Blocked) tự động nếu Queue trống, không tốn CPU."
+        },
+        {
+            q: "Framework 'TouchGFX' do STMicroelectronics thiết kế được sinh ra để giải quyết bài toán chuyên biệt nào?",
+            options: [
+                "A. Thiết kế mạng nơ-ron nhân tạo cho nhận diện giọng nói.",
+                "B. Phát triển Hệ điều hành di động như Android.",
+                "C. Xây dựng Giao diện người dùng đồ họa (GUI / UI) mượt mà, nhiều animation cho các hệ thống vi điều khiển Nhúng tài nguyên thấp.",
+                "D. Nén video chuẩn H.264."
+            ],
+            correct: 2,
+            domain: "Smartphone có GPU và vài GB RAM để vẽ đồ họa mượt. Nhưng MCU hệ nhúng chỉ có vài trăm KB RAM và CPU chạy 180MHz. <b>TouchGFX</b> là Framework C++ được tối ưu hóa cực đoan. Nhờ các thuật toán chỉ vẽ lại vùng màn hình thay đổi (Partial Redraw), phần mềm TouchGFX Designer cho phép kéo-thả UI cực đẹp mang phong cách Smartphone ngay trên vi điều khiển STM32 hạn hẹp tài nguyên."
+        },
+        {
+            q: "Định dạng Pixel (Pixel format) tiêu chuẩn phổ biến nhất trong TouchGFX để cân bằng giữa hình ảnh đẹp và tiết kiệm RAM là gì?",
+            options: [
+                "A. RGB888 (24-bit True Color).",
+                "B. RGB565 (16-bit Color).",
+                "C. CMYK (Màu in ấn 32-bit).",
+                "D. Ảnh Vector SVG."
+            ],
+            correct: 1,
+            domain: "Màn hình 320x240 cần một bộ nhớ Framebuffer để chứa dữ liệu màu sắc của từng điểm ảnh. Nếu dùng RGB888 (3 byte/pixel) sẽ tốn 230 KB RAM (quá lớn đối với MCU). Nhưng nếu dùng <b>RGB565</b> (5 bit Đỏ, 6 bit Xanh lá, 5 bit Xanh dương = 16 bit = 2 byte), Framebuffer chỉ còn tốn khoảng 153 KB RAM. Nó vừa khớp với RAM nội của STM32F429, đồng thời mắt người rất khó phân biệt sự suy giảm màu sắc trên màn hình nhỏ."
+        },
+        {
+            q: "Hàm <code>handleTickEvent()</code> trong các View của TouchGFX là trái tim của mọi hiệu ứng chuyển động (Animation). Hàm này được hệ thống gọi tự động với chu kỳ bao nhiêu?",
+            options: [
+                "A. Tùy người dùng thiết lập, có thể nhanh bằng tốc độ xung nhịp CPU 180 triệu lần/giây.",
+                "B. Gọi 1 lần duy nhất lúc khởi động máy.",
+                "C. Được gọi theo Tốc độ làm tươi màn hình (Refresh Rate), thường là 60 lần/giây (60Hz) khi màn hình phát tín hiệu ngắt VSYNC.",
+                "D. Cứ mỗi khi người dùng chạm tay vào màn hình thì gọi 1 lần."
+            ],
+            correct: 2,
+            domain: "TouchGFX hoạt động theo mô hình Game Loop (Khung hình). Khi màn hình LCD vẽ xong toàn bộ khung ảnh từ trên xuống dưới, nó phát ra ngắt VSYNC (thường là 60Hz). OS bắt ngắt này và gọi <code>handleTickEvent()</code>. Do đó, nếu bạn muốn làm nút bấm 'Mờ dần trong 1 giây', bạn viết code giảm độ mờ đi 1/60 đơn vị mỗi khi hàm TickEvent được gọi."
+        },
+        {
+            q: "Trong dự án TouchGFX thực tế, khi có một Cảm biến nhiệt gửi số liệu liên tục qua ADC, làm sao để Giao diện UI (như cái kim đồng hồ trên màn hình) biết được số đo nhiệt độ để cập nhật?",
+            options: [
+                "A. Màn hình tự sinh ra năng lượng siêu nhiên để biết.",
+                "B. Dùng mô hình Backend Communication: Một FreeRTOS Task đo ADC sẽ gửi giá trị vào Queue. Task đồ họa của TouchGFX (GUI Task) sẽ đọc Queue đó và báo cho giao diện (Model -> Presenter -> View) để kim đồng hồ quay.",
+                "C. Viết hàm vẽ thẳng ảnh Bitmap kim đồng hồ đè vào vùng nhớ phần cứng ADC.",
+                "D. Phải dùng máy tính thứ hai nối qua WiFi."
+            ],
+            correct: 1,
+            domain: "Kiến trúc chuẩn của TouchGFX sử dụng mô hình MVP (Model-View-Presenter). <b>Task UI</b> là độc quyền, bạn không bao giờ được gọi trực tiếp hàm thay đổi màn hình từ bên trong một <b>Ngắt (Interrupt)</b> hay Task khác. Backend Task giao tiếp phần cứng (Nút bấm, Nhiệt độ) sẽ bọc data gửi qua Message Queue của FreeRTOS. Hàm Model của UI sẽ thò tay kiểm tra Queue, lấy số và cập nhật Presenter để View cập nhật UI một cách an toàn."
+        },
+        {
+            q: "Khi làm việc với CMSIS-RTOS v2, lệnh <code>osThreadNew()</code> có tác dụng gì?",
+            options: [
+                "A. Mở một đường chỉ (Thread) thêu đồ họa lên màn hình LCD.",
+                "B. Xin cấp phát động một mảng tĩnh trong RAM.",
+                "C. Khởi tạo và đăng ký một Task (Luồng thực thi) mới vào Bộ lập lịch, sẵn sàng để OS phân bổ CPU cho chạy.",
+                "D. Xóa ngay lập tức mọi ứng dụng đang chạy và Reset máy."
+            ],
+            correct: 2,
+            domain: "Để có Đa nhiệm, bạn phải sinh ra các luồng. Bạn viết một hàm C chứa vòng lặp vô hạn (chứa logic chớp LED). Sau đó bạn ném địa chỉ của hàm đó vào <code>osThreadNew()</code>. OS sẽ lập tức cắt ra một miếng RAM làm Stack cho nó, ghi danh nó vào sổ của Scheduler. Ngay khi lệnh này chạy xong, nếu Task mới tạo có ưu tiên cao hơn, nó sẽ chiếm CPU và chạy ngay lập tức!"
+        },
+        {
+            q: "Một Task trong FreeRTOS luôn phải có cấu trúc vòng lặp vô hạn <code>while(1)</code>. Nếu lập trình viên quên viết vòng lặp vô hạn và để hàm Task chạy tới dòng <code>return;</code> cuối cùng, hậu quả sẽ là gì?",
+            options: [
+                "A. Hệ điều hành sẽ tự động hiểu và khởi động lại Task đó từ đầu.",
+                "B. Task sẽ chuyển sang trạng thái Sleep vĩnh viễn không tốn RAM.",
+                "C. Hành vi cực kỳ nghiêm trọng, dẫn đến Hard Fault (lỗi phần cứng lõi Cortex-M) và làm treo cứng toàn bộ hệ thống ngay lập tức.",
+                "D. Chương trình sẽ tự tắt điện nguồn của bo mạch."
+            ],
+            correct: 2,
+            domain: "Khi OS nhúng nhảy vào một Task, nó mong đợi Task đó sống mãi mãi (hoặc phải chủ động gọi hàm <code>osThreadTerminate()</code> để tự sát). Nếu hàm Task kết thúc tự nhiên (`return`), CPU sẽ nhảy ra một vùng nhớ không xác định (do địa chỉ trả về của Stack đã bị hệ điều hành xóa bỏ/thay đổi lúc Context Switch). Ngay lập tức kiến trúc ARM Cortex sẽ báo lỗi HardFault, và kit vi điều khiển của bạn sẽ đông cứng như cục gạch."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIndex) => {
+            const isCorrect = (optIndex === q.correct);
+            optionsHtml += `
+                <li class="option-item">
+                    <input type="radio" name="q${index}" id="q${index}-opt${optIndex}" value="${optIndex}" data-is-correct="${isCorrect}">
+                    <label class="option-label" for="q${index}-opt${optIndex}">${opt}</label>
+                </li>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3 class="question-title">Câu ${index + 1}: ${q.q}</h3>
+            <ul class="options-list">
+                ${optionsHtml}
+            </ul>
+            <div class="feedback-area">
+                <div class="status-badge"></div>
+                <div class="domain-knowledge">
+                    <strong>💡 Kiến thức mở rộng (Domain Knowledge)</strong>
+                    <span>${q.domain}</span>
+                </div>
+            </div>
+        `;
+        quizForm.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = card.querySelector(`input[name="q${index}"]:checked`);
+            
+            card.classList.remove('answered', 'correct', 'wrong');
+
+            if (!selected) {
+                allAnswered = false;
+            } else {
+                card.classList.add('answered');
+                const feedbackArea = card.querySelector('.feedback-area');
+                const badge = card.querySelector('.status-badge');
+                
+                feedbackArea.style.display = 'block';
+
+                if (parseInt(selected.value) === q.correct) {
+                    card.classList.add('correct');
+                    badge.className = 'status-badge correct-badge';
+                    badge.innerHTML = '✅ Lựa chọn Chính xác';
+                    score++;
+                } else {
+                    card.classList.add('wrong');
+                    badge.className = 'status-badge wrong-badge';
+                    badge.innerHTML = '❌ Lựa chọn Sai';
+                }
+            }
+            
+            const inputs = card.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+        });
+
+        const resultBox = document.getElementById('result-box');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Tuy nhiên hệ thống vẫn sẽ chấm các câu bạn đã điền và hiển thị kiến thức mở rộng.");
+        }
+
+        resultBox.style.display = 'block';
+        submitBtn.style.display = 'none';
+        scoreDisplay.textContent = `${score}/${questions.length}`;
+
+        const percentage = score / questions.length;
+        if (percentage === 1) {
+            scoreMessage.textContent = "Cực kỳ xuất sắc! Việc hiểu rõ RTOS và Context Switch giúp bạn tránh được 99% bug nghiêm trọng trong hệ nhúng công nghiệp.";
+            scoreMessage.style.color = "var(--correct-text)";
+        } else if (percentage >= 0.7) {
+            scoreMessage.textContent = "Bạn nắm khá vững mô hình Đa nhiệm. Tuy nhiên hãy đặc biệt ghi nhớ nguyên lý của hàm osDelay() nhé!";
+            scoreMessage.style.color = "var(--primary-hover)";
+        } else {
+            scoreMessage.textContent = "Khái niệm Hệ điều hành khá trừu tượng. Hãy kiên nhẫn đọc thẻ Domain Knowledge để hiểu tại sao không được dùng HAL_Delay nhé!";
+            scoreMessage.style.color = "var(--wrong-text)";
+        }
+
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

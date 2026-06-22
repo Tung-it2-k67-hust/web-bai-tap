@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Nhúng - Web Ôn Tập Tương Tác</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #c0392b;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .chapter-tag {
+            display: inline-block;
+            background: var(--accent-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            font-weight: 700;
+            font-size: 1.15em;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .options {
+            margin-bottom: 20px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            background-color: #fdfdfd;
+            border: 2px solid #eef2f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            background-color: #f1f4f8;
+            border-color: #d5dfe6;
+        }
+
+        .option-label input[type="radio"] {
+            margin-top: 5px;
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: var(--accent-color);
+        }
+
+        .btn-check {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-check:hover {
+            background-color: #219653;
+        }
+
+        .btn-check:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .correct-box {
+            background-color: #e8f8f5;
+            border: 1px solid #b2e0cf;
+            border-left: 5px solid var(--success-color);
+        }
+
+        .incorrect-box {
+            background-color: #fdf2f2;
+            border: 1px solid #f5c6cb;
+            border-left: 5px solid var(--error-color);
+        }
+
+        .result-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .correct-box .result-title {
+            color: var(--success-color);
+        }
+
+        .incorrect-box .result-title {
+            color: var(--error-color);
+        }
+
+        .lesson-text {
+            font-size: 0.95em;
+            color: #444;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Tài Liệu Ôn Thi: Hệ Thống Nhúng</h1>
+    <div class="intro">
+        <p>Chào bạn, đây là <b>Web Trắc nghiệm Tương tác</b> được tổng hợp từ bài giảng Chương 1 đến Chương 7 (Truyền
+            thông nối tiếp, ADC, FreeRTOS, Arduino, v.v.).</p>
+        <p>💡 <b>Cách học:</b> Hãy chọn đáp án và bấm "Kiểm tra". Ngay lập tức, hệ thống sẽ mở ra phần <b>Kiến thức mở
+                rộng</b> để giải thích cặn kẽ bản chất và dạy lại lý thuyết cho bạn. Học cách này sẽ giúp bạn nhớ lâu và
+            hiểu sâu hơn 1 tháng trước kỳ thi!</p>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="footer">
+        Chúc bạn bảo vệ project và thi qua môn Hệ Nhúng đạt điểm A+ nhé!
+    </div>
+
+    <script>
+        const quizData = [{ "chapter": "Ch\u01b0\u01a1ng 1: Gi\u1edbi thi\u1ec7u h\u1ec7 th\u1ed1ng nh\u00fang", "question": "So v\u1edbi b\u1ed9 vi x\u1eed l\u00fd (Microprocessor) th\u00f4ng th\u01b0\u1eddng, b\u1ed9 vi \u0111i\u1ec1u khi\u1ec3n (Microcontroller) c\u00f3 \u0111\u1eb7c \u0111i\u1ec3m kh\u00e1c bi\u1ec7t c\u1ed1t l\u00f5i n\u00e0o?", "options": ["Ch\u1ec9 bao g\u1ed3m CPU, c\u1ea7n gh\u00e9p n\u1ed1i th\u00eam RAM, ROM b\u00ean ngo\u00e0i.", "T\u00edch h\u1ee3p s\u1eb5n CPU, b\u1ed9 nh\u1edb (RAM/ROM) v\u00e0 c\u00e1c c\u1ed5ng I/O tr\u00ean c\u00f9ng m\u1ed9t chip \u0111\u01a1n.", "T\u1ed1c \u0111\u1ed9 x\u1eed l\u00fd lu\u00f4n cao h\u01a1n vi x\u1eed l\u00fd m\u00e1y t\u00ednh (PC).", "Kh\u00f4ng th\u1ec3 l\u01b0u tr\u1eef ph\u1ea7n m\u1ec1m (firmware) c\u1ed1 \u0111\u1ecbnh."], "correct": 1, "lesson": "<b>Vi \u0111i\u1ec1u khi\u1ec3n (Microcontroller)</b> l\u00e0 m\u1ed9t m\u00e1y t\u00ednh thu nh\u1ecf (SoC) \u0111\u01b0\u1ee3c t\u00edch h\u1ee3p to\u00e0n b\u1ed9 CPU, RAM, ROM (th\u01b0\u1eddng l\u00e0 Flash), v\u00e0 c\u00e1c c\u1ed5ng giao ti\u1ebfp (I/O) l\u00ean m\u1ed9t chip duy nh\u1ea5t. \u0110i\u1ec1u n\u00e0y gi\u00fap m\u1ea1ch \u0111i\u1ec7n c\u1ee7a h\u1ec7 nh\u00fang v\u00f4 c\u00f9ng nh\u1ecf g\u1ecdn, ti\u00eau th\u1ee5 \u00edt \u0111i\u1ec7n n\u0103ng v\u00e0 c\u00f3 gi\u00e1 th\u00e0nh r\u1ebb, ph\u00f9 h\u1ee3p \u0111\u1ec3 'nh\u00fang' v\u00e0o c\u00e1c thi\u1ebft b\u1ecb th\u1ef1c t\u1ebf." }, { "chapter": "Ch\u01b0\u01a1ng 2: T\u1ed5 ch\u1ee9c ph\u1ea7n c\u1ee9ng", "question": "T\u1ee5 \u0111i\u1ec7n g\u1ed1m (Ceramic Capacitor) c\u00f3 ghi m\u00e3 s\u1ed1 '104' tr\u00ean th\u00e2n, gi\u00e1 tr\u1ecb \u0111i\u1ec7n dung c\u1ee7a t\u1ee5 n\u00e0y l\u00e0 bao nhi\u00eau?", "options": ["104 pF", "10 uF", "0.1 uF", "100 uF"], "correct": 2, "lesson": "<b>C\u00e1ch \u0111\u1ecdc m\u00e3 t\u1ee5 g\u1ed1m:</b> M\u00e3 '104' \u0111\u01b0\u1ee3c \u0111\u1ecdc l\u00e0 10 &times; 10<sup>4</sup> pF = 100,000 pF. Quy \u0111\u1ed5i ra micro-fara (&micro;F), ta d\u1ecbch d\u1ea5u ph\u1ea9y sang tr\u00e1i 6 ch\u1eef s\u1ed1: 100,000 pF = 0.1 &micro;F. \u0110\u00e2y l\u00e0 lo\u1ea1i t\u1ee5 ch\u1ed1ng nhi\u1ec5u c\u1ef1c k\u1ef3 ph\u1ed5 bi\u1ebfn trong c\u00e1c m\u1ea1ch vi \u0111i\u1ec1u khi\u1ec3n." }, { "chapter": "Ch\u01b0\u01a1ng 2: T\u1ed5 ch\u1ee9c ph\u1ea7n c\u1ee9ng", "question": "Khi thi\u1ebft k\u1ebf m\u1ea1ch h\u1ec7 trung t\u00e2m, m\u1ea1ch Reset (th\u01b0\u1eddng g\u1ed3m \u0111i\u1ec7n tr\u1edf v\u00e0 t\u1ee5 \u0111i\u1ec7n) c\u00f3 vai tr\u00f2 g\u00ec?", "options": ["T\u1ea1o xung nh\u1ecbp \u0111\u1ed3ng h\u1ed3 (clock) li\u00ean t\u1ee5c cho CPU.", "Gi\u1eef \u0111i\u1ec7n \u00e1p \u1edf ch\u00e2n reset \u1edf m\u1ee9c an to\u00e0n trong m\u1ed9t kho\u1ea3ng th\u1eddi gian tr\u1ec5 (T_reset) \u0111\u1ec3 CPU k\u1ecbp kh\u1edfi t\u1ea1o tr\u1ea1ng th\u00e1i khi v\u1eeba c\u1ea5p ngu\u1ed3n.", "Chuy\u1ec3n \u0111\u1ed5i t\u00edn hi\u1ec7u t\u01b0\u01a1ng t\u1ef1 sang t\u00edn hi\u1ec7u s\u1ed1.", "B\u1ea3o v\u1ec7 vi \u0111i\u1ec1u khi\u1ec3n kh\u1ecfi d\u00f2ng \u0111i\u1ec7n r\u00f2 r\u1ec9."], "correct": 1, "lesson": "<b>M\u1ea1ch Reset:</b> Khi v\u1eeba b\u1eadt ngu\u1ed3n (Power-on), d\u00f2ng \u0111i\u1ec7n ch\u01b0a \u1ed5n \u0111\u1ecbnh ngay. M\u1ea1ch Reset s\u1eed d\u1ee5ng th\u1eddi gian n\u1ea1p c\u1ee7a t\u1ee5 \u0111i\u1ec7n \u0111\u1ec3 t\u1ea1o ra m\u1ed9t kho\u1ea3ng tr\u1ec5 (T_reset). Trong th\u1eddi gian tr\u1ec5 n\u00e0y, CPU b\u1ecb gi\u1eef \u1edf tr\u1ea1ng th\u00e1i Reset. Khi \u0111i\u1ec7n \u00e1p t\u1ee5 n\u1ea1p \u0111\u1ee7, CPU m\u1edbi b\u1eaft \u0111\u1ea7u ho\u1ea1t \u0111\u1ed9ng, thanh ghi PC (Program Counter) s\u1ebd tr\u1ecf v\u00e0o Reset Vector m\u1ed9t c\u00e1ch an to\u00e0n." }, { "chapter": "Ch\u01b0\u01a1ng 3: Vi \u0111i\u1ec1u khi\u1ec3n ARM Cortex-M4", "question": "Ki\u1ebfn tr\u00fac ARM Cortex c\u00f3 nhi\u1ec1u d\u00f2ng kh\u00e1c nhau. D\u00f2ng n\u00e0o \u0111\u01b0\u1ee3c thi\u1ebft k\u1ebf t\u1ed1i \u01b0u h\u00f3a chuy\u00ean bi\u1ec7t cho Vi \u0111i\u1ec1u khi\u1ec3n (Microcontroller)?", "options": ["Cortex-A", "Cortex-R", "Cortex-M", "Cortex-X"], "correct": 2, "lesson": "<b>Ph\u00e2n lo\u1ea1i ARM Cortex:</b><br>- <b>Cortex-A</b> (Application): Hi\u1ec7u n\u0103ng cao, ch\u1ea1y H\u0110H Linux/Android (d\u00f9ng trong smartphone).<br>- <b>Cortex-R</b> (Real-time): X\u1eed l\u00fd th\u1eddi gian th\u1ef1c \u0111\u00f2i h\u1ecfi \u0111\u1ed9 tin c\u1eady c\u1ef1c cao (th\u1eafng xe ABS, y t\u1ebf).<br>- <b>Cortex-M</b> (Microcontroller): T\u1ed1i \u01b0u cho h\u1ec7 nh\u00fang, gi\u00e1 r\u1ebb, ti\u1ebft ki\u1ec7m \u0111i\u1ec7n n\u0103ng (STM32 s\u1eed d\u1ee5ng d\u00f2ng n\u00e0y)." }, { "chapter": "Ch\u01b0\u01a1ng 4: Truy\u1ec1n th\u00f4ng n\u1ed1i ti\u1ebfp", "question": "Chu\u1ea9n giao ti\u1ebfp SPI s\u1eed d\u1ee5ng 4 \u0111\u01b0\u1eddng t\u00edn hi\u1ec7u. \u0110\u01b0\u1eddng t\u00edn hi\u1ec7u n\u00e0o mang d\u1eef li\u1ec7u t\u1eeb thi\u1ebft b\u1ecb Master (ch\u1ee7) g\u1eedi sang thi\u1ebft b\u1ecb Slave (t\u1edb)?", "options": ["MISO", "MOSI", "SCK", "SS / CS"], "correct": 1, "lesson": "<b>Giao ti\u1ebfp SPI (Serial Peripheral Interface):</b><br>- <b>MOSI</b> (Master Out Slave In): D\u1eef li\u1ec7u t\u1eeb Ch\u1ee7 ra -> T\u1edb v\u00e0o.<br>- <b>MISO</b> (Master In Slave Out): D\u1eef li\u1ec7u t\u1eeb T\u1edb ra -> Ch\u1ee7 v\u00e0o.<br>- <b>SCK</b>: Xung nh\u1ecbp \u0111\u1ed3ng b\u1ed9 do Master t\u1ea1o ra.<br>- <b>SS (Slave Select)</b>: Ch\u00e2n ch\u1ecdn thi\u1ebft b\u1ecb T\u1edb mu\u1ed1n giao ti\u1ebfp." }, { "chapter": "Ch\u01b0\u01a1ng 4: Truy\u1ec1n th\u00f4ng n\u1ed1i ti\u1ebfp", "question": "\u0110\u1ec3 kh\u1eafc ph\u1ee5c nh\u01b0\u1ee3c \u0111i\u1ec3m t\u1ed1n nhi\u1ec1u d\u00e2y c\u1ee7a SPI khi gh\u00e9p n\u1ed1i v\u1edbi nhi\u1ec1u thi\u1ebft b\u1ecb, chu\u1ea9n I2C \u0111\u00e3 ra \u0111\u1eddi. Giao th\u1ee9c I2C s\u1eed d\u1ee5ng c\u00e1c d\u00e2y t\u00edn hi\u1ec7u n\u00e0o?", "options": ["TX v\u00e0 RX", "MISO, MOSI v\u00e0 Clock", "Ch\u1ec9 d\u00f9ng 1 d\u00e2y Data duy nh\u1ea5t", "SCL (Serial Clock) v\u00e0 SDA (Serial Data)"], "correct": 3, "lesson": "<b>Giao th\u1ee9c I2C (Inter-Integrated Circuit):</b> Ch\u1ec9 d\u00f9ng 2 d\u00e2y (SDA cho d\u1eef li\u1ec7u v\u00e0 SCL cho xung nh\u1ecbp). \u0110\u1ec3 ph\u00e2n bi\u1ec7t nhi\u1ec1u Slave c\u00f9ng k\u1ebft n\u1ed1i tr\u00ean 2 d\u00e2y n\u00e0y, Master s\u1ebd g\u1eedi k\u00e8m <b>\u0110\u1ecba ch\u1ec9 (Address)</b> g\u1ed3m 7-bit (ho\u1eb7c 10-bit) v\u00e0o \u0111\u1ea7u m\u1ed7i g\u00f3i tin. Slave n\u00e0o c\u00f3 \u0111\u1ecba ch\u1ec9 kh\u1edbp m\u1edbi \u0111\u01b0\u1ee3c ph\u00e9p ph\u1ea3n h\u1ed3i." }, { "chapter": "Ch\u01b0\u01a1ng 4: Truy\u1ec1n th\u00f4ng n\u1ed1i ti\u1ebfp", "question": "\u0110\u1eb7c \u0111i\u1ec3m truy\u1ec1n th\u00f4ng c\u1ee7a c\u1ed5ng UART l\u00e0 g\u00ec?", "options": ["Truy\u1ec1n n\u1ed1i ti\u1ebfp kh\u00f4ng \u0111\u1ed3ng b\u1ed9, c\u1ea7n chung t\u1ed1c \u0111\u1ed9 Baudrate", "Truy\u1ec1n n\u1ed1i ti\u1ebfp \u0111\u1ed3ng b\u1ed9, c\u00f3 d\u00e2y Clock ri\u00eang", "Truy\u1ec1n song song nhi\u1ec1u bit c\u00f9ng l\u00fac", "S\u1eed d\u1ee5ng \u0111\u1ecba ch\u1ec9 \u0111\u1ec3 ch\u1ecdn thi\u1ebft b\u1ecb giao ti\u1ebfp"], "correct": 0, "lesson": "<b>UART (Universal Asynchronous Receiver-Transmitter):</b> Truy\u1ec1n n\u1ed1i ti\u1ebfp <b>kh\u00f4ng \u0111\u1ed3ng b\u1ed9</b>, ngh\u0129a l\u00e0 kh\u00f4ng c\u00f3 d\u00e2y Clock n\u1ed1i gi\u1eefa TX v\u00e0 RX. Hai b\u00ean ph\u1ea3i quy \u01b0\u1edbc th\u1ed1ng nh\u1ea5t t\u1ed1c \u0111\u1ed9 truy\u1ec1n <b>(Baudrate)</b>. Khung truy\u1ec1n d\u1eef li\u1ec7u (frame) lu\u00f4n \u0111\u01b0\u1ee3c b\u1ecdc b\u1edfi Start bit v\u00e0 Stop bit \u0111\u1ec3 \u0111\u00e1nh d\u1ea5u \u0111i\u1ec3m \u0111\u1ea7u v\u00e0 cu\u1ed1i." }, { "chapter": "Ch\u01b0\u01a1ng 4: Truy\u1ec1n th\u00f4ng n\u1ed1i ti\u1ebfp", "question": "Chu\u1ea9n RS-485 c\u00f3 \u01b0u \u0111i\u1ec3m v\u01b0\u1ee3t tr\u1ed9i n\u00e0o so v\u1edbi RS-232 th\u00f4ng th\u01b0\u1eddng?", "options": ["T\u1ed1c \u0111\u1ed9 si\u00eau cao nh\u01b0 USB 3.0", "S\u1eed d\u1ee5ng c\u00e1p xo\u1eafn truy\u1ec1n t\u00edn hi\u1ec7u vi sai, cho ph\u00e9p truy\u1ec1n \u0111i xa t\u1edbi 1200m v\u00e0 ch\u1ed1ng nhi\u1ec5u t\u1ed1t.", "Truy\u1ec1n d\u1eef li\u1ec7u kh\u00f4ng d\u00e2y qua s\u00f3ng v\u00f4 tuy\u1ebfn", "Ch\u1ec9 d\u00f9ng \u0111\u1ec3 k\u1ebft n\u1ed1i gi\u1eefa 1 Master v\u00e0 1 Slave"], "correct": 1, "lesson": "<b>RS-485:</b> L\u00e0 b\u1ea3n n\u00e2ng c\u1ea5p c\u00f4ng nghi\u1ec7p. RS-485 d\u00f9ng c\u1eb7p d\u00e2y xo\u1eafn truy\u1ec1n <b>t\u00edn hi\u1ec7u vi sai</b> (Differential signal) gi\u1eefa d\u00e2y A v\u00e0 B. N\u1ebfu c\u00f3 nhi\u1ec5u t\u00e1c \u0111\u1ed9ng, nhi\u1ec5u s\u1ebd c\u1ed9ng l\u00ean c\u1ea3 A v\u00e0 B, b\u1ed9 thu \u1edf cu\u1ed1i \u0111\u01b0\u1eddng d\u00e2y tr\u1eeb hai t\u00edn hi\u1ec7u cho nhau s\u1ebd tri\u1ec7t ti\u00eau nhi\u1ec5u. Nh\u1edd v\u1eady RS485 c\u00f3 th\u1ec3 k\u00e9o d\u00e2y xa t\u1edbi 1200m v\u00e0 gh\u00e9p n\u1ed1i \u0111\u01b0\u1ee3c nhi\u1ec1u Node (Multi-point)." }, { "chapter": "Ch\u01b0\u01a1ng 5: Gh\u00e9p n\u1ed1i v\u1edbi th\u1ebf gi\u1edbi th\u1ef1c", "question": "H\u1ec7 th\u1ed1ng nh\u00fang s\u1eed d\u1ee5ng kh\u1ed1i n\u00e0o \u0111\u1ec3 \u0111o \u0111\u1ed9 l\u1edbn c\u1ee7a c\u00e1c t\u00edn hi\u1ec7u \u0111i\u1ec7n t\u01b0\u01a1ng t\u1ef1 (\u0111i\u1ec7n \u00e1p t\u1eeb c\u1ea3m bi\u1ebfn) v\u00e0 chuy\u1ec3n th\u00e0nh d\u1eef li\u1ec7u s\u1ed1 (0, 1)?", "options": ["DAC (Digital to Analog Converter)", "ADC (Analog to Digital Converter)", "Timer / PWM", "DMA (Direct Memory Access)"], "correct": 1, "lesson": "<b>ADC (Analog to Digital Converter):</b> L\u1ea5y m\u1eabu t\u00edn hi\u1ec7u \u0111i\u1ec7n \u00e1p li\u00ean t\u1ee5c (Analog) theo th\u1eddi gian v\u00e0 l\u01b0\u1ee3ng t\u1eed h\u00f3a th\u00e0nh c\u00e1c m\u1ee9c gi\u00e1 tr\u1ecb r\u1eddi r\u1ea1c (Digital). <b>DAC</b> l\u00e0m c\u00f4ng vi\u1ec7c ng\u01b0\u1ee3c l\u1ea1i: chuy\u1ec3n m\u00e3 s\u1ed1 th\u00e0nh \u0111i\u1ec7n \u00e1p th\u1ef1c t\u1ebf \u0111\u1ec3 \u0111i\u1ec1u khi\u1ec3n \u0111\u1ed9ng c\u01a1, loa..." }, { "chapter": "Ch\u01b0\u01a1ng 5: Gh\u00e9p n\u1ed1i v\u1edbi th\u1ebf gi\u1edbi th\u1ef1c", "question": "\u01afu \u0111i\u1ec3m l\u1edbn nh\u1ea5t c\u1ee7a vi\u1ec7c s\u1eed d\u1ee5ng DMA (Direct Memory Access) so v\u1edbi vi\u1ec7c d\u00f9ng Polling (H\u1ecfi v\u00f2ng) ho\u1eb7c Interrupt (Ng\u1eaft) khi nh\u1eadn d\u1eef li\u1ec7u t\u1eeb ngo\u1ea1i vi l\u00e0 g\u00ec?", "options": ["D\u1ec5 l\u1eadp tr\u00ecnh v\u00e0 t\u1ed1n \u00edt d\u00f2ng code nh\u1ea5t", "D\u1eef li\u1ec7u \u0111\u01b0\u1ee3c truy\u1ec1n tr\u1ef1c ti\u1ebfp gi\u1eefa ngo\u1ea1i vi v\u00e0 RAM, kh\u00f4ng c\u1ea7n CPU can thi\u1ec7p, gi\u1ea3i ph\u00f3ng CPU cho vi\u1ec7c kh\u00e1c.", "Gi\u00fap t\u00edn hi\u1ec7u s\u1ed1 chuy\u1ec3n \u0111\u1ed5i th\u00e0nh t\u00edn hi\u1ec7u t\u01b0\u01a1ng t\u1ef1 m\u01b0\u1ee3t m\u00e0 h\u01a1n", "C\u00f3 th\u1ec3 ho\u1ea1t \u0111\u1ed9ng ngay c\u1ea3 khi vi \u0111i\u1ec1u khi\u1ec3n m\u1ea5t ngu\u1ed3n"], "correct": 1, "lesson": "<b>DMA (Direct Memory Access - Truy c\u1eadp b\u1ed9 nh\u1edb tr\u1ef1c ti\u1ebfp):</b> \u0110\u01b0\u1ee3c xem nh\u01b0 m\u1ed9t 'ng\u01b0\u1eddi v\u1eadn chuy\u1ec3n' ph\u1ea7n c\u1ee9ng ph\u1ee5. Thay v\u00ec CPU ph\u1ea3i t\u1ef1 tay g\u1eafp t\u1eebng Byte t\u1eeb ngo\u1ea1i vi (nh\u01b0 UART/ADC) b\u1ecf v\u00e0o RAM, DMAC s\u1ebd t\u1ef1 \u0111\u1ed9ng l\u00e0m vi\u1ec7c n\u00e0y. Ch\u1ec9 khi n\u00e0o truy\u1ec1n xong 1 kh\u1ed1i d\u1eef li\u1ec7u l\u1edbn, DMA m\u1edbi g\u1eedi Ng\u1eaft (Interrupt) b\u00e1o cho CPU. \u0110i\u1ec1u n\u00e0y c\u1ef1c k\u1ef3 hi\u1ec7u qu\u1ea3 (t\u1ed1i \u01b0u CPU) cho c\u00e1c h\u1ec7 nh\u00fang ph\u1ee9c t\u1ea1p." }, { "chapter": "Ch\u01b0\u01a1ng 6: FreeRTOS v\u00e0 CMSIS", "question": "Giao di\u1ec7n CMSIS-RTOS (do ARM cung c\u1ea5p) c\u00f3 vai tr\u00f2 g\u00ec trong vi\u1ec7c ph\u00e1t tri\u1ec3n ph\u1ea7n m\u1ec1m h\u1ec7 nh\u00fang?", "options": ["L\u00e0 h\u1ec7 \u0111i\u1ec1u h\u00e0nh th\u1eddi gian th\u1ef1c \u0111\u1ed9c quy\u1ec1n c\u1ee7a h\u00e3ng STMicroelectronics", "Cung c\u1ea5p c\u00e1c h\u00e0m to\u00e1n h\u1ecdc \u0111\u1ec3 x\u1eed l\u00fd ma tr\u1eadn v\u00e0 l\u01b0\u1ee3ng gi\u00e1c", "Cung c\u1ea5p API d\u00f9ng chung (wrapper) cho c\u00e1c RTOS kh\u00e1c nhau, gi\u00fap code c\u00f3 t\u00ednh kh\u1ea3 chuy\u1ec3n (d\u1ec5 port) sang chip Cortex kh\u00e1c.", "\u0110i\u1ec1u khi\u1ec3n tr\u1ef1c ti\u1ebfp giao di\u1ec7n \u0111\u1ed3 h\u1ecda GUI TouchGFX"], "correct": 2, "lesson": "<b>CMSIS-RTOS:</b> CMSIS (Cortex Microcontroller Software Interface Standard) l\u00e0 b\u1ed9 ti\u00eau chu\u1ea9n do ARM \u0111\u1ec1 ra. L\u1edbp CMSIS-RTOS \u0111\u00f3ng vai tr\u00f2 l\u00e0 v\u1ecf b\u1ecdc. Thay v\u00ec b\u1ea1n ph\u1ea3i g\u1ecdi h\u00e0m \u0111\u1eb7c th\u00f9 c\u1ee7a FreeRTOS nh\u01b0 `xTaskCreate()`, b\u1ea1n g\u1ecdi h\u00e0m chu\u1ea9n `osThreadNew()`. Nh\u1edd \u0111\u00f3 n\u1ebfu sau n\u00e0y b\u1ea1n \u0111\u1ed5i sang d\u00f9ng h\u1ec7 \u0111i\u1ec1u h\u00e0nh kh\u00e1c (nh\u01b0 RTX), m\u00e3 ngu\u1ed3n c\u1ee7a b\u1ea1n kh\u00f4ng c\u1ea7n s\u1eeda l\u1ea1i!" }, { "chapter": "Ch\u01b0\u01a1ng 6: FreeRTOS v\u00e0 CMSIS", "question": "S\u1ef1 kh\u00e1c bi\u1ec7t khi g\u1ecdi h\u00e0m `osDelay()` (c\u1ee7a FreeRTOS) so v\u1edbi h\u00e0m `HAL_Delay()` (c\u1ee7a th\u01b0 vi\u1ec7n HAL) l\u00e0 g\u00ec?", "options": ["`osDelay()` \u0111\u1ebfm th\u1eddi gian b\u1eb1ng nano-gi\u00e2y thay v\u00ec mili-gi\u00e2y", "`HAL_Delay()` ch\u1eb7n (block) CPU ho\u00e0n to\u00e0n, trong khi `osDelay()` s\u1ebd chuy\u1ec3n Task hi\u1ec7n t\u1ea1i sang tr\u1ea1ng th\u00e1i Blocked \u0111\u1ec3 CPU ch\u1ea1y Task kh\u00e1c.", "`HAL_Delay()` d\u00f9ng trong C++, `osDelay()` d\u00f9ng trong C", "Hai h\u00e0m ho\u1ea1t \u0111\u1ed9ng ho\u00e0n to\u00e0n gi\u1ed1ng h\u1ec7t nhau v\u1ec1 b\u1ea3n ch\u1ea5t"], "correct": 1, "lesson": "<b>S\u1ef1 linh ho\u1ea1t c\u1ee7a RTOS:</b> `HAL_Delay()` l\u00e0 m\u1ed9t v\u00f2ng l\u1eb7p <b>Polling</b> (H\u1ecfi v\u00f2ng li\u00ean t\u1ee5c \u0111\u1ebfm Ticks), n\u00f3 'ng\u1ed1n' 100% t\u00e0i nguy\u00ean CPU ch\u1ec9 \u0111\u1ec3... ch\u1edd. Trong khi \u0111\u00f3, `osDelay()` b\u00e1o cho H\u1ec7 \u0111i\u1ec1u h\u00e0nh (Scheduler) bi\u1ebft r\u1eb1ng 'Task n\u00e0y \u0111ang ngh\u1ec9 ng\u01a1i'. OS l\u1eadp t\u1ee9c thu h\u1ed3i CPU v\u00e0 c\u1ea5p CPU cho Task kh\u00e1c \u0111ang \u1edf tr\u1ea1ng th\u00e1i Ready. Nh\u1edd v\u1eady \u0111a nhi\u1ec7m m\u1edbi ho\u1ea1t \u0111\u1ed9ng hi\u1ec7u qu\u1ea3." }, { "chapter": "Ch\u01b0\u01a1ng 6: FreeRTOS v\u00e0 CMSIS", "question": "Trong m\u00f4i tr\u01b0\u1eddng ch\u1ea1y \u0111a nhi\u1ec7m (FreeRTOS), \u0111\u1ec3 truy\u1ec1n d\u1eef li\u1ec7u m\u1ed9t c\u00e1ch an to\u00e0n gi\u1eefa Task 1 (\u0111\u1ecdc c\u1ea3m bi\u1ebfn) v\u00e0 Task 2 (g\u1eedi l\u00ean m\u00e1y t\u00ednh), ta n\u00ean d\u00f9ng c\u00f4ng c\u1ee5 (IPC) n\u00e0o?", "options": ["Bi\u1ebfn to\u00e0n c\u1ee5c (Global variable) d\u00f9ng chung", "Message Queue (H\u00e0ng \u0111\u1ee3i tin nh\u1eafn)", "Ch\u00e2n GPIO", "Thanh ghi Program Counter"], "correct": 1, "lesson": "<b>Message Queue:</b> Tuy c\u00f3 th\u1ec3 d\u00f9ng bi\u1ebfn to\u00e0n c\u1ee5c, nh\u01b0ng khi c\u00f3 nhi\u1ec1u Task c\u00f9ng \u0111\u1ecdc/ghi v\u00e0o 1 bi\u1ebfn s\u1ebd g\u00e2y ra xung \u0111\u1ed9t (Race Condition). <b>Queue</b> l\u00e0 c\u1ea5u tr\u00fac d\u1eef li\u1ec7u do RTOS qu\u1ea3n l\u00fd, gi\u00fap truy\u1ec1n d\u1eef li\u1ec7u (ho\u1eb7c con tr\u1ecf) gi\u1eefa c\u00e1c ti\u1ebfn tr\u00ecnh (IPC) m\u1ed9t c\u00e1ch tu\u1ea7n t\u1ef1 (FIFO) v\u00e0 an to\u00e0n (Thread-safe)." }, { "chapter": "Ch\u01b0\u01a1ng 7: Arduino", "question": "Trong m\u1ecdi ch\u01b0\u01a1ng tr\u00ecnh (Sketch) l\u1eadp tr\u00ecnh cho m\u1ea1ch Arduino, hai h\u00e0m n\u00e0o l\u00e0 <b>b\u1eaft bu\u1ed9c</b> ph\u1ea3i c\u00f3?", "options": ["`main()` v\u00e0 `init()`", "`start()` v\u00e0 `end()`", "`setup()` v\u00e0 `loop()`", "`interrupt()` v\u00e0 `polling()`"], "correct": 2, "lesson": "<b>C\u1ea5u tr\u00fac code Arduino:</b> \u0110\u1ec3 gi\u00fap ng\u01b0\u1eddi kh\u00f4ng chuy\u00ean d\u1ec5 ti\u1ebfp c\u1eadn, Arduino che gi\u1ea5u h\u00e0m `main()` ph\u1ee9c t\u1ea1p \u0111i. B\u1ea1n ch\u1ec9 c\u1ea7n vi\u1ebft code v\u00e0o `setup()` (h\u00e0m ch\u1ea1y \u0111\u00fang 1 l\u1ea7n khi c\u1ea5p ngu\u1ed3n/reset \u0111\u1ec3 kh\u1edfi t\u1ea1o ph\u1ea7n c\u1ee9ng) v\u00e0 `loop()` (v\u00f2ng l\u1eb7p ch\u1ea1y v\u00f4 t\u1eadn ch\u1ee9a ch\u1ee9c n\u0103ng ch\u00ednh c\u1ee7a thi\u1ebft b\u1ecb)." }, { "chapter": "Ch\u01b0\u01a1ng 7: Arduino", "question": "M\u1ea1ch ph\u00e1t tri\u1ec3n ESP32 (do Espressif s\u1ea3n xu\u1ea5t) c\u00f3 c\u00e1c \u01b0u \u0111i\u1ec3m n\u1ed5i b\u1eadt n\u00e0o so v\u1edbi Arduino Uno (d\u00f9ng chip ATmega328P)?", "options": ["T\u00edch h\u1ee3p l\u00f5i x\u1eed l\u00fd 32-bit (xung nh\u1ecbp t\u1edbi 240MHz), c\u00f3 s\u1eb5n Wi-Fi v\u00e0 Bluetooth.", "T\u01b0\u01a1ng th\u00edch ng\u01b0\u1ee3c \u0111i\u1ec7n \u00e1p 5V \u1edf t\u1ea5t c\u1ea3 c\u00e1c ch\u00e2n I/O.", "Ch\u1ec9 c\u00f3 1 l\u00f5i (Single-core) nh\u01b0ng ti\u1ebft ki\u1ec7m \u0111i\u1ec7n h\u01a1n.", "Kh\u00f4ng h\u1ed7 tr\u1ee3 l\u1eadp tr\u00ecnh b\u1eb1ng Arduino IDE."], "correct": 0, "lesson": "<b>S\u1ee9c m\u1ea1nh c\u1ee7a ESP32:</b> Trong khi Arduino Uno d\u00f9ng chip 8-bit y\u1ebfu (16MHz, kh\u00f4ng m\u1ea1ng), ESP32 l\u00e0 m\u1ed9t con 'qu\u00e1i v\u1eadt' trong th\u1ebf gi\u1edbi IoT. N\u00f3 c\u00f3 ki\u1ebfn tr\u00fac Xtensa 32-bit (ch\u1ea1y t\u1edbi 240MHz, th\u01b0\u1eddng c\u00f3 Dual-Core), c\u1ef1c nhi\u1ec1u RAM (520KB), c\u00f3 c\u1ea3 k\u1ebft n\u1ed1i Wi-Fi, Bluetooth BLE, ph\u1ea7n c\u1ee9ng gi\u1ea3i m\u00e3 AES, DAC \u00e2m thanh th\u1ef1c... v\u00e0 v\u1eabn c\u00f3 th\u1ec3 l\u1eadp tr\u00ecnh d\u1ec5 d\u00e0ng b\u1eb1ng Arduino IDE." }];
+
+        const container = document.getElementById('quiz-container');
+
+        quizData.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            // Render options
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${index}-${optIndex}">
+                        <input type="radio" name="question-${index}" value="${optIndex}">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="chapter-tag">${q.chapter}</div>
+                <div class="question">Câu ${index + 1}: ${q.question}</div>
+                <div class="options">
+                    ${optionsHtml}
+                </div>
+                <button class="btn-check" id="btn-${index}" onclick="checkAnswer(${index})">Kiểm tra đáp án</button>
+                <div class="result-box" id="result-${index}">
+                    <div class="result-title" id="title-${index}"></div>
+                    <div class="lesson-text">${q.lesson}</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        function checkAnswer(qIndex) {
+            const radios = document.getElementsByName(`question-${qIndex}`);
+            let selectedValue = -1;
+
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    selectedValue = parseInt(radios[i].value);
+                    break;
+                }
+            }
+
+            if (selectedValue === -1) {
+                alert("Bạn chưa chọn đáp án nào!");
+                return;
+            }
+
+            const correctValue = quizData[qIndex].correct;
+            const resultBox = document.getElementById(`result-${qIndex}`);
+            const titleBox = document.getElementById(`title-${qIndex}`);
+            const btn = document.getElementById(`btn-${qIndex}`);
+
+            // Disable all radios
+            for (let i = 0; i < radios.length; i++) {
+                radios[i].disabled = true;
+            }
+            btn.disabled = true;
+            btn.innerText = "Đã kiểm tra";
+
+            // Highlight Correct Answer
+            const correctLabel = document.getElementById(`label-${qIndex}-${correctValue}`);
+            correctLabel.style.backgroundColor = '#d4edda';
+            correctLabel.style.borderColor = '#c3e6cb';
+            correctLabel.style.fontWeight = 'bold';
+
+            if (selectedValue === correctValue) {
+                resultBox.className = "result-box correct-box";
+                titleBox.innerHTML = "✅ Chính xác! Bạn đã chọn đúng.";
+            } else {
+                resultBox.className = "result-box incorrect-box";
+                titleBox.innerHTML = `❌ Sai rồi! Đáp án đúng là: <b>${quizData[qIndex].options[correctValue]}</b>`;
+
+                // Highlight wrong selection
+                const wrongLabel = document.getElementById(`label-${qIndex}-${selectedValue}`);
+                wrongLabel.style.backgroundColor = '#f8d7da';
+                wrongLabel.style.borderColor = '#f5c6cb';
+                wrongLabel.style.color = '#721c24';
+            }
+
+            resultBox.style.display = "block";
+        }
+    </script>
+</body>
+
+</html>

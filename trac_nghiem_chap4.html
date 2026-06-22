@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hệ nhúng - Chương 4</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --primary: #f59e0b; /* Amber */
+            --primary-hover: #d97706;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --domain-bg: #fef3c7;
+            --domain-border: #fde68a;
+            --domain-text: #92400e;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #fef3c7 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 2px solid var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+        }
+
+        .nav-link.inactive {
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+
+        .nav-link.inactive:hover {
+            background: #fef3c7;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            display: none;
+        }
+
+        .option-item input[type="radio"]:checked + .option-label {
+            border-color: var(--primary);
+            background: #fffbeb;
+            font-weight: 600;
+        }
+
+        .question-card.answered.correct .option-item input[type="radio"]:checked + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .question-card.answered.wrong .option-item input[type="radio"]:checked + .option-label {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .question-card.answered .option-item input[type="radio"][data-is-correct="true"] + .option-label {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            border-width: 2px;
+        }
+        
+        .feedback-area {
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .correct-badge { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+        .wrong-badge { background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+        .domain-knowledge {
+            background: var(--domain-bg);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 4px 8px 8px 4px;
+            color: var(--domain-text);
+            line-height: 1.6;
+        }
+
+        .domain-knowledge strong {
+            color: var(--primary-hover);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 3px solid var(--primary);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 0px rgba(245, 158, 11, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="trac_nghiem.html" class="nav-link inactive">📚 C.1: Tổng hợp</a>
+        <a href="trac_nghiem_chap2.html" class="nav-link inactive">🔬 C.2: Phần cứng</a>
+        <a href="trac_nghiem_chap3.html" class="nav-link inactive">⚡ C.3: Cortex-M4</a>
+        <a href="trac_nghiem_chap4.html" class="nav-link active">📡 C.4: Truyền thông</a>
+        <a href="trac_nghiem_chap5.html" class="nav-link inactive">🌍 C.5: Thế giới thực</a>
+    </div>
+
+    <h1>Kiểm tra chuyên sâu: Hệ Nhúng</h1>
+    <p class="subtitle">
+        <b>Chương 4 - Truyền thông nối tiếp (Serial Communication)</b><br>
+        15 câu hỏi đi sâu vào SPI, I2C, I2S, UART, RS232, RS485 và USB HID.<br>
+        <i>Bao gồm giải thích "Domain Knowledge" chi tiết về chuẩn giao tiếp.</i>
+    </p>
+
+    <div id="quiz-form"></div>
+
+    <button type="button" class="btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Hiển thị Kiến thức mở rộng</button>
+
+    <div id="result-box" class="result-container">
+        <h2>Kết Quả Của Bạn</h2>
+        <div class="result-score" id="score-display">0/15</div>
+        <p id="score-message" style="font-size: 1.2rem; font-weight: 500;"></p>
+        <button class="btn-submit" style="width: auto; margin: 1.5rem auto 0; padding: 0.8rem 2.5rem;" onclick="location.reload()">Làm lại bài này</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Sự khác biệt cốt lõi giữa truyền dữ liệu nối tiếp (Serial) và truyền dữ liệu song song (Parallel) trong hệ nhúng là gì?",
+            options: [
+                "A. Truyền nối tiếp gửi từng bit một trên 1 đường truyền; Truyền song song gửi đồng thời nhiều bit, cần một bus dữ liệu gồm nhiều dây.",
+                "B. Truyền nối tiếp chỉ được sử dụng cho liên lạc không dây; Truyền song song bắt buộc dùng dây cáp.",
+                "C. Truyền song song ít bị nhiễu hơn truyền nối tiếp khi kéo khoảng cách cáp dài hàng km.",
+                "D. Truyền nối tiếp không thể truyền tải dữ liệu của hình ảnh đồ họa phân giải cao."
+            ],
+            correct: 0,
+            domain: "Truyền song song (như điều khiển LCD 1602 cũ hoặc Bus RAM) rất nhanh nhưng tốn hàng chục chân dây, gây cồng kềnh và dễ bị nhiễu chéo (crosstalk) giữa các dây kế nhau. Ngược lại, truyền nối tiếp tuy gửi từng bit nhưng nhờ công nghệ điện tử phát triển, xung nhịp Clock có thể đẩy lên cực cao (như USB, PCIe, SATA), vừa tiết kiệm chân vi điều khiển vừa truyền xa an toàn hơn."
+        },
+        {
+            q: "Trong giao thức SPI (Serial Peripheral Interface), chân tín hiệu nào được Master sử dụng để 'đánh thức' và chọn chính xác thiết bị Slave mà nó muốn nói chuyện?",
+            options: [
+                "A. SCK (Serial Clock).",
+                "B. MOSI (Master Out Slave In).",
+                "C. SS hoặc CS (Slave Select / Chip Select).",
+                "D. MISO (Master In Slave Out)."
+            ],
+            correct: 2,
+            domain: "Bus SPI thường đấu chung 3 đường tín hiệu MISO, MOSI, SCK cho tất cả các thiết bị. Để tránh tình trạng 'chợ vỡ' khi nhiều Slave cùng phản hồi, Master sẽ có các dây SS riêng lẻ cho từng Slave. Khi muốn nói chuyện với thiết bị nào, Master kéo chân SS của Slave đó xuống mức Thấp (0) để kích hoạt nó, đồng thời kéo SS của các Slave khác lên Cao (1) để bắt chúng ở trạng thái im lặng (trở kháng cao)."
+        },
+        {
+            q: "Đặc điểm nào dưới đây KHÔNG ĐÚNG về chuẩn giao tiếp SPI?",
+            options: [
+                "A. Là chuẩn truyền dữ liệu đồng bộ tốc độ cao.",
+                "B. Giao tiếp Hai chiều đồng thời (Full-Duplex).",
+                "C. Mọi thiết bị trên Bus bình đẳng với nhau, thiết bị nào cũng có thể làm Master khởi tạo kết nối.",
+                "D. Yêu cầu thiết lập Master - Slave rõ ràng."
+            ],
+            correct: 2,
+            domain: "Trong SPI, phân chia vai trò Master và Slave là cứng nhắc. Master kiểm soát tuyệt đối đường truyền, nó tạo ra xung nhịp (SCK). Slave không bao giờ được phép tự khởi tạo truyền thông hay tự đẩy tín hiệu SCK. <b>Giao tiếp SPI là Full-Duplex:</b> Nghĩa là tại cùng một xung nhịp, Master vừa đẩy 1 bit ra chân MOSI, vừa hút 1 bit từ chân MISO vào bộ nhớ."
+        },
+        {
+            q: "Ưu điểm lớn nhất của giao thức I2C (Inter-Integrated Circuit) so với SPI khi làm việc với nhiều ngoại vi là gì?",
+            options: [
+                "A. Tốc độ truyền cực kỳ cao, lên tới hàng Gigabit/giây.",
+                "B. Chỉ cần sử dụng đúng 2 dây tín hiệu (SCL và SDA) để kết nối hàng chục thiết bị với nhau.",
+                "C. Có thể truyền tải âm thanh Stereo trực tiếp mà không cần nén dữ liệu.",
+                "D. Cung cấp sẵn nguồn điện lớn qua cáp kết nối để chạy motor."
+            ],
+            correct: 1,
+            domain: "Nếu có 10 thiết bị Slave, SPI sẽ tốn 3 dây chung + 10 dây SS = 13 chân GPIO. Giao thức <b>I2C</b> giải quyết bài toán thiếu chân bằng cách chỉ dùng đúng 2 dây chung (SCL và SDA). Để Master chỉ đích danh Slave mục tiêu, nó sẽ phát 1 byte Địa chỉ (7-bit Address) vào không gian truyền. Tất cả Slave đều nghe, nhưng chỉ Slave nào có địa chỉ phần cứng trùng khớp mới được phép gửi ACK và nhận dữ liệu."
+        },
+        {
+            q: "Trong cấu trúc một Gói dữ liệu (Frame) của giao thức I2C do Master gửi đi, bit cuối cùng của byte Địa chỉ (Address frame) mang thông tin gì?",
+            options: [
+                "A. Bit báo dừng (Stop bit).",
+                "B. Bit R/W quy định Master muốn Đọc (Read=1) hay Ghi (Write=0) dữ liệu với Slave.",
+                "C. Bit báo lỗi (Parity bit).",
+                "D. Dữ liệu phần thập phân của tín hiệu Analog."
+            ],
+            correct: 1,
+            domain: "Gói địa chỉ I2C dài 8 bit. Bảy bit đầu (Bit 7-1) lưu trữ địa chỉ vật lý của thiết bị (VD: màn hình OLED SH1106 là 0x3C). <b>Bit thứ 0 (LSB) là cờ R/W</b>. Nếu bạn gọi hàm <code>HAL_I2C_Master_Transmit()</code>, thư viện HAL tự động đặt bit R/W = 0, báo cho Slave: 'Tôi chuẩn bị đẩy data xuống, hãy nhận đi!'. Nếu gọi <code>_Receive()</code>, nó set bit R/W = 1: 'Tôi đã há miệng, hãy rót data vào!'"
+        },
+        {
+            q: "Chuẩn truyền thông I2S (Inter-IC Sound) được Philips thiết kế đặc thù nhằm mục đích gì?",
+            options: [
+                "A. Truyền dữ liệu tín hiệu âm thanh kỹ thuật số PCM (2 kênh).",
+                "B. Giao tiếp với thẻ nhớ MicroSD dung lượng cao.",
+                "C. Điều khiển các cảm biến siêu âm tự hành.",
+                "D. Gửi email qua mạng vệ tinh."
+            ],
+            correct: 0,
+            domain: "I2S có cấu trúc tối ưu riêng cho truyền âm thanh Digital giữa các linh kiện (ví dụ từ MCU ra bộ giải mã DAC âm thanh). Điểm thông minh của I2S là nó truyền bit cao nhất MSB (Most Significant Bit) trước. Nhờ vậy, một bộ phát 24-bit và một bộ thu 16-bit vẫn ghép nối được với nhau hoàn hảo. Nếu bộ nhận chỉ có 16 bit, nó sẽ đọc 16 bit quan trọng nhất và bỏ qua 8 bit lẻ dư thừa mà âm thanh không bị bóp méo dải tần."
+        },
+        {
+            q: "Giao thức UART (như cổng COM trên máy tính) là truyền thông Không đồng bộ (Asynchronous), tức là không có dây Clock. Làm sao bên nhận biết được lúc nào bắt đầu đọc 1 Byte dữ liệu?",
+            options: [
+                "A. Bên nhận cứ liên tục đọc dữ liệu theo vòng lặp while(1) mà không cần quan tâm chu kỳ.",
+                "B. Bên nhận chờ điện áp trên dây dao động tuần hoàn để tự tạo xung nhịp.",
+                "C. Gói dữ liệu được bọc bởi Start bit (kéo xuống mức Thấp) và Stop bit (kéo lên Cao). Hai bên tự đếm thời gian bằng tốc độ Baudrate đã thống nhất trước.",
+                "D. Dữ liệu sẽ được gửi lặp đi lặp lại 3 lần, bên nhận chỉ cần khớp 2/3 lần là hiểu."
+            ],
+            correct: 2,
+            domain: "Ở UART, đường truyền bình thường nằm ở mức Cao (1). Khi xuất hiện <b>Start bit</b> (đột ngột giảm xuống 0), bên thu sẽ lập tức khởi động đồng hồ đếm giờ. Cứ sau đúng một chu kỳ thời gian $T = 1 / Baudrate$ (VD: Baud 115200 thì T ≈ 8.6 micro-giây), mạch thu lại lấy mẫu điện áp 1 lần để nhặt các Data bit. Cuối cùng <b>Stop bit</b> (mức 1) sẽ đóng khung lại gói dữ liệu. Nếu hai bên setup sai Baudrate, bên thu sẽ đếm sai chu kỳ và nhận toàn ký tự rác (hệ thống hỏng)."
+        },
+        {
+            q: "Chuẩn RS-232C (cổng COM cổ điển) là tiêu chuẩn vật lý ứng dụng giao thức UART. Tuy nhiên, nếu cắm trực tiếp chân TX/RX của Vi điều khiển (TTL) vào cổng RS-232C trên máy công nghiệp sẽ gây cháy chip. Tại sao?",
+            options: [
+                "A. Vì RS-232C truyền bằng tia hồng ngoại, không truyền bằng điện.",
+                "B. Dòng điện của RS-232C là dòng xoay chiều 220V.",
+                "C. Mức logic của Vi điều khiển là 0V đến 3.3V/5V, trong khi RS-232C sử dụng mức điện áp âm/dương cực cao từ -15V đến +15V.",
+                "D. Vì tốc độ Baudrate của RS-232C vượt quá giới hạn của CPU."
+            ],
+            correct: 2,
+            domain: "Để tín hiệu có thể truyền đi xa hàng chục mét không bị suy hao, chuẩn RS-232 quy định cực kỳ khắc nghiệt: Mức logic 0 (Space) là +3V đến +15V; Mức logic 1 (Mark) là -3V đến -15V. Do điện áp này sẽ thổi bay lõi vi điều khiển TTL (chỉ hoạt động từ 0-5V), nên bạn bắt buộc phải cắm qua một IC dời mức điện áp (như con MAX232 huyền thoại) để làm cầu nối."
+        },
+        {
+            q: "Giao thức RS-485 giải quyết bài toán chống nhiễu trên đường dây cáp dài (lên tới 1200 mét) bằng phương pháp vật lý nào?",
+            options: [
+                "A. Bọc dây cáp bằng 3 lớp vỏ chì chống phóng xạ.",
+                "B. Sử dụng cáp xoắn đôi truyền tải Tín hiệu Vi sai (Differential signaling) giữa dây A và dây B.",
+                "C. Truyền bằng cáp quang điện.",
+                "D. Bơm một dòng điện áp cao 220V vào đường dây dữ liệu."
+            ],
+            correct: 1,
+            domain: "Trong công nghiệp, môi trường từ trường rất mạnh (do motor, máy biến áp) sẽ sinh ra nhiễu điện trên dây dẫn dài. <b>RS-485</b> không đo điện áp so với chân GND (như RS232), mà nó gửi tín hiệu qua 2 dây xoắn đôi (A và B). Mức logic 1 hay 0 được quyết định bằng độ chênh lệch $(V_A - V_B)$. Vì nhiễu đập vào cả 2 dây một lượng bằng nhau, nên tại đầu thu, phép toán trừ $(V_A - V_B)$ sẽ triệt tiêu hoàn toàn sự dao động của nhiễu này."
+        },
+        {
+            q: "Trong mạng USB (Universal Serial Bus), thiết bị nào đóng vai trò là 'Chủ' kiểm soát toàn quyền mọi cuộc hội thoại trên đường cáp?",
+            options: [
+                "A. USB Hub (Bộ chia cổng).",
+                "B. Mọi thiết bị đều bình đẳng.",
+                "C. USB Device (VD: Bàn phím, Chuột).",
+                "D. USB Host (VD: Máy tính PC, Laptop)."
+            ],
+            correct: 3,
+            domain: "Mạng USB hoạt động theo mô hình Host-Centric (Lấy Host làm trung tâm). Thiết bị ngoại vi (Device) như con Chuột KHÔNG BAO GIỜ được phép tự ý gửi tín hiệu ngắt báo 'Tôi đang di chuyển'. Thay vào đó, máy tính (<b>USB Host</b>) liên tục chạy vòng lặp 'Hỏi thăm' (Polling) gửi yêu cầu xuống từng thiết bị hàng trăm lần mỗi giây: 'Có gì mới không?'. Nếu con chuột di chuyển, nó sẽ nhân cơ hội máy tính hỏi để tuồn dữ liệu tọa độ lên."
+        },
+        {
+            q: "Giai đoạn 'Khởi tạo thiết bị' (USB Enumeration) diễn ra lúc nào và nhằm mục đích cốt lõi gì?",
+            options: [
+                "A. Diễn ra liên tục mỗi mili-giây để truyền tải file dữ liệu.",
+                "B. Xảy ra 1 lần ngay khi vừa cắm thiết bị vào cổng USB; để Host giao tiếp, hỏi các thông tin đặc tính (Descriptors), gán địa chỉ và nạp Driver tương ứng.",
+                "C. Xảy ra khi rút USB ra khỏi máy tính một cách đột ngột.",
+                "D. Là quá trình format định dạng USB Flash ổ cứng."
+            ],
+            correct: 1,
+            domain: "Ngay khoảnh khắc bạn cắm thiết bị vào, đèn LED nháy lên, đó là lúc Enumeration chạy. Host sẽ gửi lệnh Reset thiết bị về địa chỉ 0, hỏi kích thước gói tin, gán một địa chỉ duy nhất từ 1-127. Sau đó Host xin bảng hồ sơ (Get Device Descriptor). Thiết bị khai báo nó là ai, mã Vendor ID / Product ID là gì. Windows lập tức đối chiếu mã này với kho Driver để kích hoạt thiết bị chạy mượt mà (âm báo tút tút khi nhận USB)."
+        },
+        {
+            q: "Chuẩn USB truyền tải dữ liệu điện áp theo phương pháp Mã hóa NRZI. Chữ 'I' (Inverted) trong NRZI có ý nghĩa gì đối với tín hiệu nhị phân?",
+            options: [
+                "A. Tín hiệu bị đảo ngược toàn bộ từ 0 thành 1 và ngược lại trước khi gửi đi.",
+                "B. Điện áp trên đường truyền sẽ thay đổi (đảo chiều) mỗi khi gặp bit logic 0, và giữ nguyên trạng thái khi gặp bit logic 1.",
+                "C. Nó đảo ngược các từ tiếng Anh bị viết sai chính tả.",
+                "D. Biến tín hiệu Analog thành sóng Sine đảo pha."
+            ],
+            correct: 1,
+            domain: "NRZI (Non-Return-to-Zero Inverted) là giải pháp thiên tài để truyền dữ liệu không cần dây Clock. Thay vì 'Logic 1 là 5V, Logic 0 là 0V', mạch USB quy định: Cứ mạch thay đổi điện áp (từ 5V xuống 0 hoặc 0 lên 5V) thì máy thu hiểu đó là số 0. Điện áp đi ngang thẳng tắp thì hiểu là số 1. Nhưng nếu gửi toàn số 1, đường truyền nằm ngang quá lâu, bộ định thời máy thu sẽ trôi lệch và mất đồng bộ. Do đó USB áp dụng thêm luật Bit-Stuffing: Cứ ép chèn thêm một số 0 vào sau 6 số 1 liên tiếp để ép dây diện phải nhúc nhích đảo pha, giúp đồng hồ tự căn chỉnh lại."
+        },
+        {
+            q: "Trong bài thực hành biến vi điều khiển STM32 thành thiết bị USB HID (Human Interface Device), biến mảng 'mouseHID' chứa 4 byte dùng để làm gì?",
+            options: [
+                "A. Là dữ liệu mô phỏng âm thanh chíp chíp của chuột.",
+                "B. Là gói dữ liệu Báo cáo (Report) báo cho Máy tính biết Trạng thái nút bấm, độ dịch chuyển trục X, trục Y và Vòng cuộn (Wheel).",
+                "C. Lưu trữ bản quyền Windows.",
+                "D. Mật khẩu 4 ký tự để bẻ khóa máy tính."
+            ],
+            correct: 1,
+            domain: "HID là chuẩn cực kỳ dễ dùng vì hệ điều hành đã có sẵn Driver tích hợp (Plug-and-play). Khi bạn cài đặt Middleware STM32 thành USB_DEVICE Mouse, mỗi khi gọi lệnh gửi USB, bạn ném lên 4 byte (byte 0: Nút click Trái/Phải; byte 1: delta X; byte 2: delta Y; byte 3: delta con Lăn). Máy tính nhận được gói này sẽ tự động phân tích và dịch chuyển con trỏ chuột trên màn hình theo đúng các thông số đó."
+        },
+        {
+            q: "Khi nối dây giao tiếp UART giữa 2 vi điều khiển trên 2 Board khác nhau, lỗi cơ bản phổ biến nhất khiến tín hiệu không thể nhận được (đọc ra toàn rác) dù code đúng và Baudrate đúng là gì?",
+            options: [
+                "A. Nối TX của Board 1 vào RX của Board 2 thay vì TX vào TX.",
+                "B. Quên nối chung dây Mass (GND) giữa 2 bo mạch.",
+                "C. Dây dẫn màu đỏ không được dùng cho chân TX.",
+                "D. Cả hai board cùng chạy bằng pin dự phòng."
+            ],
+            correct: 1,
+            domain: "Tín hiệu điện áp 3.3V hay 5V trên dây TX được đo đạc so với điểm mốc 0V (GND) của mạch nguồn. Nếu 2 board dùng 2 củ sạc hoặc 2 cổng USB riêng biệt, mức điện áp 0V của chúng không bằng nhau (gọi là trôi ground). Board 1 đẩy ra 3.3V, nhưng qua tới Board 2 nó lại chỉ còn 1.5V so với đất của Board 2, vi điều khiển phân vân không biết là logic 0 hay 1. Việc cắm chung 1 dây GND giữa hai mạch là BẮT BUỘC để quy chiếu chung mốc điện áp."
+        },
+        {
+            q: "Quan sát phần cứng trên bo mạch STM32F429I-DISC, kỹ sư đã quyết định thiết kế ghép nối linh kiện theo giao thức nào? Câu nào ĐÚNG?",
+            options: [
+                "A. Màn hình đồ họa ILI9341 nối qua I2C; Cảm ứng chạm (Touch) nối qua SPI.",
+                "B. Màn hình đồ họa ILI9341 nối qua SPI; Cảm ứng chạm (Touch) nối qua I2C.",
+                "C. Màn hình hiển thị và Cảm ứng đều phải cắm chung 1 bus UART.",
+                "D. Màn hình đồ họa sử dụng kết nối RS-485."
+            ],
+            correct: 1,
+            domain: "Lựa chọn chuẩn giao tiếp là bài toán tối ưu về tốc độ và tài nguyên chân I/O. Màn hình hiển thị 320x240 yêu cầu đẩy hàng vạn pixel màu siêu tốc, nên cần giao thức rất nhanh <b>SPI (Full-Duplex, MHz)</b>. Ngược lại, Cảm biến chạm mặt kính (Touch) chỉ lác đác gửi về vài thông số tọa độ điểm (X, Y) tốc độ chậm, nên kỹ sư nối nó với bus <b>I2C (chỉ 2 dây, chia sẻ chung bus với ngoại vi khác)</b> để tiết kiệm chân vi điều khiển."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIndex) => {
+            const isCorrect = (optIndex === q.correct);
+            optionsHtml += `
+                <li class="option-item">
+                    <input type="radio" name="q${index}" id="q${index}-opt${optIndex}" value="${optIndex}" data-is-correct="${isCorrect}">
+                    <label class="option-label" for="q${index}-opt${optIndex}">${opt}</label>
+                </li>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3 class="question-title">Câu ${index + 1}: ${q.q}</h3>
+            <ul class="options-list">
+                ${optionsHtml}
+            </ul>
+            <div class="feedback-area">
+                <div class="status-badge"></div>
+                <div class="domain-knowledge">
+                    <strong>💡 Kiến thức mở rộng (Domain Knowledge)</strong>
+                    <span>${q.domain}</span>
+                </div>
+            </div>
+        `;
+        quizForm.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const card = document.getElementById(`question-${index}`);
+            const selected = card.querySelector(`input[name="q${index}"]:checked`);
+            
+            card.classList.remove('answered', 'correct', 'wrong');
+
+            if (!selected) {
+                allAnswered = false;
+            } else {
+                card.classList.add('answered');
+                const feedbackArea = card.querySelector('.feedback-area');
+                const badge = card.querySelector('.status-badge');
+                
+                feedbackArea.style.display = 'block';
+
+                if (parseInt(selected.value) === q.correct) {
+                    card.classList.add('correct');
+                    badge.className = 'status-badge correct-badge';
+                    badge.innerHTML = '✅ Lựa chọn Chính xác';
+                    score++;
+                } else {
+                    card.classList.add('wrong');
+                    badge.className = 'status-badge wrong-badge';
+                    badge.innerHTML = '❌ Lựa chọn Sai';
+                }
+            }
+            
+            const inputs = card.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+        });
+
+        const resultBox = document.getElementById('result-box');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Tuy nhiên hệ thống vẫn sẽ chấm các câu bạn đã điền và hiển thị kiến thức mở rộng.");
+        }
+
+        resultBox.style.display = 'block';
+        submitBtn.style.display = 'none';
+        scoreDisplay.textContent = `${score}/${questions.length}`;
+
+        const percentage = score / questions.length;
+        if (percentage === 1) {
+            scoreMessage.textContent = "Hoàn hảo! Bạn nắm rất chắc về các chuẩn truyền thông giao tiếp ngoại vi của MCU.";
+            scoreMessage.style.color = "var(--correct-text)";
+        } else if (percentage >= 0.7) {
+            scoreMessage.textContent = "Tuyệt vời! Kiến thức về mạng RS485 và giao thức USB của bạn rất khá.";
+            scoreMessage.style.color = "var(--primary-hover)";
+        } else {
+            scoreMessage.textContent = "Chương này nặng về lý thuyết truyền tải tín hiệu, hãy đọc kỹ giải thích Domain Knowledge ở trên để không nhầm lẫn giữa I2C và SPI nhé.";
+            scoreMessage.style.color = "var(--wrong-text)";
+        }
+
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

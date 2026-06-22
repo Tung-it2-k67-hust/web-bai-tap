@@ -1,0 +1,505 @@
+ES, NLT 2024 1Chương 7: Arduino
+Image result for arduino logo
+
+
+ES, NLT 2024 2
+Arduino history…
+❑Bắtđầulàmộtdựánnhằm giúp mọingười(từnghệ sỹ, 
+ngườichơinghiệp dư,… tớisinh viên chuyên ngành ) 
+tiếpcậnsmart devices/IoT dễhơn
+❑Hiện tại: board lậptrình nổitiếng nhất trong giớiDIY! 
+❑arduino cc vs org
+http://spectrum.ieee.org/geek -life/hands -on/the -making -of-arduino
+
+ES, NLT 2024 3Ưu điểm  Arduino?
+❑Thiết kế mở, c huẩn  hóa cả phần  cứng  và phần  mềm .
+❑Cân bằng  giữa tính năng và tính dễ sử dụng .
+lNgôn  ngữ C++ đ ơn giản hóa.
+❑Cộng đồng người dùng rất lớn .
+❑Sản phẩm rất đa dạng, nhiều tính năng.
+❑Rẻ!
+
+ES, NLT 2024 4Arduino hardware
+❑Nano
+❑MKR 
+❑Classic
+❑Arduino PLC
+
+
+ES, NLT 2024 5Shields
+❑Cắm  lên trên mạch  Arduino.
+❑Cung  cấp chức  năng  mở rộng
+lEthernet
+lGPS
+lMotor
+lPrototype
+l…
+❑shieldlist.org
+Micro SD MP3 Trigger LCD
+
+
+ES, NLT 2024 6Arduino software
+❑Desktop IDE: 
+lArduino IDE 2 .x/1.8
+lArduino PLC IDE
+❑Cloud -based IDE
+❑3rd party tools: TinkerCad online
+
+ES, NLT 2024 7Arduino cloud
+❑Platform cho các hệ thống IoT, home automation ,…
+
+
+ES, NLT 2024 8Arduino boards
+❑Leonardo
+❑Due
+❑Micro
+❑LilyPad
+❑Esplora
+❑Uno
+Arduino - Products
+
+ES, NLT 2024 9
+Analog 
+INPUTSDigital I \O
+PWM(3, 5, 6, 9, 10, 11)PWR IN USB (to Computer)
+SCL\SDA
+(I2C Bus)
+POWER 
+5V / 3.3V / GNDRESETUno
+❑ATmega328P
+❑14 digital I/O
+❑6 analog input
+❑16 MHz clock
+❑32 KB flash
+❑2 KB SRAM
+
+ES, NLT 2024 10Arduino Mega 2560
+❑Nâng  cấp của Uno, rất phổ biến
+lNhiều  chân : 54 digital I/O, 16 analog input.
+lNhiều  tài nguyên  hơn: 256 KB flash, 8 KB RAM, 4 UART,…
+
+
+ES, NLT 2024 11Due
+❑Giống Mega 2560
+❑Chip ARM, tốc độ cao(84 MHz)
+❑512 KB flash , 96 KB RAM, nhiều ngoại vi 
+❑VCC 3.3V
+
+
+ES, NLT 2024 12Micro
+❑Thuộc  dòng  board kích thước nhỏ: Micro, Nano, Mini
+❑Có thể cắm trên breadboard
+❑32 KB flash , 2.5 KB RAM, 16 MHz clock
+
+
+ES, NLT 2024 13LilyPad (retired )
+❑Dành cho ứng dụng  wearable , e-textile
+
+
+ES, NLT 2024 14Esplora (retired )
+❑Game controller
+❑Có joystick, four buttons, linear potentiometer (slider), 
+microphone, light sensor, temperature sensor, three -axis 
+accelerometer.
+
+
+ES, NLT 2024 15
+Cảm  biến
+❑Temperature
+❑Light
+❑Angle
+❑Switches
+❑Accelerometer❑Infrared sensor & light
+❑Hall effect sensor and 
+magnet
+❑Ball tilt sensor (for 
+measuring orientation)
+❑Force
+
+
+ES, NLT 2024 16Arduino IDE2.x
+❑2 hàm chính: setup() và loop()
+
+
+ES, NLT 2024 17Settings:  Tools → Serial Port
+❑Chọn board và port (phải chọn đúng thì mới nạp code và 
+chạy được)
+
+
+ES, NLT 2024 18Arduino programming
+❑Ngôn  ngữ: dựa trên cú pháp  của C++.
+❑Programs đ ược gọi là 'sketches’.
+❑Mỗi sketch có 2 hàm bắt buộc :
+lvoid setup( )
+lvoid loop( )
+❑setup( ) chạy  một lần khi khởi tạo/reset mạch .
+❑loop( ) chạy  lặp vô hạn.
+
+ES, NLT 2024 19Lậptrình vớiArduino
+❑Ghép nối tín hiệu số
+lpinMode (pin, mode )
+Đặt chế độ vào/ra cho chân  cổng
+ldigitalWrite (pin, value )
+Ghi dữ liệu ra chân cổng
+ldigitalRead (pin)
+Đọc giá trị từ chân cổng
+pinMode(13, OUTPUT);
+digitalWrite (13, HIGH);
+
+ES, NLT 2024 20Lậptrình vớiArduino
+❑Cáchàm thờigian
+ldelay() : Tạo trễ theo milligiây
+ldelayMicroseconds (): Tạo trễ micro giây
+❑micros()
+lLấythờigian hiện tại(từlúcmạch chạy ) theo micro giây
+❑millis ()
+lLấythờigian hiện tại(từlúcmạch chạy ) theo milligiây
+❑Chú ý: 
+lNên tránh dùng hàm delay ()
+lCác hàm delay đềukhông cấm ngắt
+
+ES, NLT 2024 21Arduino pinout
+❑Uno R3
+
+
+ES, NLT 2024 22
+VD: 
+Blink 
+ Sketch
+void setup( ) {
+  pinMode (13, OUTPUT);
+}
+void loop( ) {
+  digitalWrite (13, HIGH);
+  delay(1000);
+  digitalWrite (13, LOW);
+  delay(1000);
+}
+
+ES, NLT 2024 23So sánh
+❑STM32F4
+#include < ...>
+void MX_GPIO_Init();
+void main() {
+…
+MX_GPIO_Init();
+...
+ while (1) {
+  HAL_GPIO_WritePin(...) ;
+  HAL_D elay(1000);
+  HAL_GPIO_WritePin(...) ;
+  HAL_D elay(1000);
+ }
+}❑Arduino C (đơn giản hơn)
+void setup( ) {
+ pinMode (13, OUTPUT);
+}
+void loop( ) {
+ digitalWrite (13, HIGH);
+ delay(1000);
+ digitalWrite (13, LOW);
+ delay(1000);
+}
+
+ES, NLT 2024 24Ví dụ:LED Blink Sketch ( TinkerCad )
+❑https://www.tinkercad.com/
+int LED1 = 7;
+int LED2 = 6;
+int LED3 = 5;
+int LED4 = 4;
+  
+void setup()
+{
+  pinMode (LED_BUILTIN, OUTPUT);
+  pinMode (LED1, OUTPUT);
+  pinMode (LED2, OUTPUT);
+  pinMode (LED3, OUTPUT);
+  pinMode (LED4, OUTPUT);
+}
+void loop()
+{
+  digitalWrite (LED_BUILTIN, HIGH);
+  digitalWrite (LED1, HIGH);
+  digitalWrite (LED2, HIGH);
+  digitalWrite (LED3, LOW);
+  digitalWrite (LED4, LOW);
+  delay(1000); // Wait for 1000 millisecond(s)
+  digitalWrite (LED_BUILTIN, LOW);
+  digitalWrite (LED1, LOW);
+  digitalWrite (LED2, LOW);
+  digitalWrite (LED3, HIGH);
+  digitalWrite (LED4, HIGH);
+  delay(1000); // Wait for 1000 millisecond(s)
+}
+
+ES, NLT 2024 25Nháy LED không dùng delay
+const int ledPin =  LED_BUILTIN;
+int ledState  = LOW;             
+unsigned long previousMillis  = 0;
+const long interval = 1000;      
+void setup() {
+  pinMode(ledPin, OUTPUT);
+}
+void loop() {
+  unsigned long currentMillis  = millis();
+  if (currentMillis  - previousMillis  >= interval) 
+{
+    previousMillis  = currentMillis ;
+    if (ledState  == LOW) {
+      ledState  = HIGH;
+    } else {
+      ledState  = LOW;
+    }
+    digitalWrite (ledPin, ledState );
+  }
+}
+
+ES, NLT 2024 26Lậptrình vớiArduino
+❑Làm việcvớingắt ngoài
+
+
+ES, NLT 2024 27Lậptrình vớiArduino
+❑Làm việcvớingắt ngoài
+lattachInterrupt ()
+ldetachInterrupt () 
+ldigitalPinToInterrupt ()
+linterrupts () 
+lnoInterrupts () 
+❑Cácchếđộngắt 
+lLOW
+lCHANGE
+lFALLING
+lRISINGconst byte ledPin = 13;
+const byte interruptPin  = 2;
+volatile byte state = LOW;
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  pinMode(interruptPin , 
+INPUT_PULLUP);
+  
+attachInterrupt (digitalPinToInterrupt
+(interruptPin ), 
+blink, CHANGE);
+}
+void loop() {
+  digitalWrite (ledPin, state);
+}
+void blink() {
+  state = !state;
+}
+
+ES, NLT 2024 28Lập trình với ESP32 DEV KIT V1
+❑Cài đặt Arduino IDE
+lFile → Preferences:  Additional Board Manager URLs
+lCài đặt package cho ESP32: Tools → Board → Board Managerhttps://raw.githubusercontent.com/espressif/arduino -
+esp32/gh -pages/package_esp32_index.json
+
+
+ES, NLT 2024 29ESP32 DEV KIT V1
+29
+❑30 pins
+❑Operating voltage range: 2 .2 ~
+3.6 V
+❑1 Enable Button ( Reset) 
+❑1 User Button  (GPIO 0)
+❑Power L ED, User L ED(GPIO 2)
+❑3 UART interfaces (UART0 for 
+Serial Debug)
+❑SPI, I2C, I2S, PWM outputs, 
+DAC, … 
+
+ES, NLT 2024 30ESP32 DEV KIT V1
+30
+❑Main processor:
+lXtensa dual -core (or single -core) 
+32-bit LX6
+lFrequency: 160 or 240 MHz 
+lPerformance: ~600 DMIPS
+❑Ultra low power co -processor
+❑Memory: 
+l448 KiB ROM
+l520 KiB SRAM
+❑Wireless connectivity:
+lWi-Fi: 802.11 b/g/n
+lBluetooth: v4.2 BR/EDR and BLE 
+(shares the radio with Wi -Fi)
+
+ES, NLT 2024 3131
+ESP32 Function Block Diagram
+
+ES, NLT 2024 3232
+Pinout
+
+ES, NLT 2024 3333void setup() {
+  pinMode(33, OUTPUT);
+}
+void loop() {
+  digitalWrite (33, HIGH);
+  delay(1000);
+  digitalWrite (33, LOW);
+  delay(1000);
+}❑Yêu cầu: 
+lNối 1 LED đến GPIO33 của KIT(nối xuống GND qua điện trở 
+330 ohm)
+lBiên dịch chương  trình, nạp vào KIT, và quan  sát LED.Ví dụ 1: LED Blinking
+
+ES, NLT 2024 34int ledState  = LOW;             
+unsigned long previousMillis  = 0;
+const long interval = 500;      
+void setup() {
+  pinMode(33, OUTPUT);  //GPIO33
+}
+void loop() {
+  unsigned long currentMillis  = millis();
+  if (currentMillis  - previousMillis  >= interval) {
+    previousMillis  = currentMillis ;
+    if (ledState  == LOW) {
+      ledState  = HIGH;
+    } else {
+      ledState  = LOW;
+    }
+    digitalWrite (33, ledState ); 
+  }
+}
+34❑Yêu cầu:
+lKhông  sử dụng  hàm delay()  để tạo hiệu ứng. Tại sao?Ví dụ 2: LED Blinking
+
+ES, NLT 2024 3535❑Tất cả các GPIO pins của ESP32 có thể dùng  để phục  
+vụ ngắt ngoài .
+❑Yêu cầu: 
+lCấu hình GPIO 26 để nhận  interrupt request (falling trigger). 
+Sử dụng  nút bấm.
+lNối 1 LED đến GPIO 33.
+lBiên dịch chương  trình, nạp vào KIT. Bấm nút và quan  sát 
+LED.Ví dụ 3: External Interrupt
+
+ES, NLT 2024 3636const byte interruptPin  = 26; //GPIO26
+const byte ledPin = 33;  //GPIO33
+volatile byte state = LOW;
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  pinMode(interruptPin , INPUT_PULLUP); // INPUT_PULLUP vs INPUT?
+  attachInterrupt (digitalPinToInterrupt (interruptPin ), blink, FALLING);
+}
+void loop() {
+  digitalWrite (ledPin, state);
+}
+void blink() {
+  state = !state;
+}Ví dụ 3: External Interrupt
+
+ES, NLT 2024 3737❑4 general -purpose timers ( dựa vào 16-bit prescaler  và 
+64-bit auto -reload -capable up/down counter)
+❑3 watchdog timers
+❑Yêu cầu: 
+lNối 1 LED đến GPIO 33.
+lBiên dịch chương  trình, nạp vào KIT, và quan  sát LED.Ví dụ 4: Timer Interrupt
+
+ES, NLT 2024 38hw_timer_t  * timer = NULL;
+int ledPin = 2;  //GPIO2 for built -in LED, có thể thay bằng 33
+volatile int output = LOW;
+void setup()
+{
+    pinMode(ledPin, OUTPUT);
+    timer = timerBegin (1000000); //f=1MHz
+    timerAttachInterrupt (timer, & toggleOutput );
+    timerAlarm (timer, 500000, true, 0); //500000us cycle
+}
+void loop(){
+  //do something
+}
+void toggleOutput ()
+{
+    digitalWrite (ledPin, output);
+    output = !output; 
+}
+38Ví dụ 4: Timer Interrupt
+
+ES, NLT 2024 39Arduino -ESP32 Timer APIversion 3.x
+❑timerBegin : khởi tạo timer
+lhw_timer_t  * timerBegin (uint32_t frequency) ;
+-frequency : tần số đếm của timer.
+❑timerAttachInterrupt :
+lvoidtimerAttachInterrupt (hw_timer_t * timer, void(*userFunc )(void));
+-timer : con trỏ tới timer đã khởi tạo.
+-userFunc : con trỏ tới hàm xử lý ngắt.
+❑timerAlarm:
+lvoid timerAlarm (hw_timer_t  * timer, uint64_t alarm_value , bool autoreload , 
+uint64_t reload_count );
+-timer:  con trỏ tới timer đã khởi tạo .
+-alarm_ value:  giá trị bộ đếm khi gây ngắt .
+-autoreload:  enabled/disabled tự nạp lại giá trị bộ đếm của timer .
+-reload_ count:  số lần tự nạp lại bộ đếm (0 = unlimited). Không có tác 
+dụng nếu autorealoa d = false .
+
+ES, NLT 2024 40Analog output và Digital to Analog Converter (DAC)
+❑Có 2 chế độ analog output
+lanalogWrite(): xuất tín hiệu PWM ra chân chip
+-Giả analog, sử dụng công suất trung bình của tín hiệu.
+ldacWrite(): sử dụng bộ DAC có sẵn trên chip để xuất điện áp có 
+giá trị tương ứng ra chân chip.
+-ESP32 WROOM dev kit có 2 chân DAC: GPIO25 và GPIO26
+-Tín hiệu đầu ra là analog thật!
+❑Ví dụ 5:
+lXuất tín hiệu PWM ra D2 để điều khiển độ sáng của đèn LED.
+lXuất tín hiệu điện áp biến thiên giữa 0 và 3.3V ra chân DAC1 và 
+DAC2.
+
+ES, NLT 2024 41Ví dụ 5: Xuất tín hiệu analog
+#define DAC1 25//Chạy ví dụ ADC_Graphics trên STM32F429, nối chân 25 hoặc 26 của ESP32
+#define DAC2 26//vào PC3 của STM32F429 sẽ thấy quả bóng đỏ di chuyển giữa 2 cạnh
+int led = 2;     // the PWM pin the LED is attached to
+int brightness = 0; // how bright the LED is
+int fadeAmount  = 1; // how many points to fade the LED by
+// the setup routine runs once when you press reset:
+void setup() {
+ pinMode(led, OUTPUT );
+}
+// the loop routine runs over and over again  forever:
+void loop() {
+ //set the brightness of LED using PWM:
+ analogWrite (led, brightness );
+ //output to DAC pins using Digital to Analog hardware
+ dacWrite (DAC1, brightness );
+ dacWrite (DAC2, 255-brightness );
+ // change the brightness for next time through the loop:
+ brightness = brightness + fadeAmount ;
+ // reverse the direction of the fading at the ends of the fade:
+ if (brightness <= 0 || brightness >= 255) {
+  fadeAmount  = -fadeAmount ;
+ }
+ // wait for 2 milliseconds to see the dimming effect
+ delay(2);
+}
+
+ES, NLT 2024 42Ví dụ 6: SPI
+❑Ghép nối RC522 với ESP32
+❑Cài đặt thêm thư viện RC522v2 (trong Library Manager)
+❑Nối RC522 với ESP32 theo sơ đồ chân
+OSSLibraries /Arduino_MFRC522v2
+
+ES, NLT 2024 43MFRC522v2 sample code
+#include  <MFRC522v2.h>
+#include  <MFRC522DriverSPI.h>
+#include  <MFRC522DriverPinSimple.h>
+#include  <MFRC522Debug.h>
+MFRC522DriverPinSimple ss_pin(5); // Set Slave Select to D5 .
+MFRC522DriverSPI driver{ss_pin}; // Create SPI driver.
+MFRC522 mfrc522 {driver}; // Create MFRC522 instance.
+void setup() {
+ Serial.begin(115200); 
+ mfrc522.PCD_Init (); // Init MFRC522 board.
+ MFRC522Debug:: PCD_DumpVersionToSerial (mfrc522, Serial ); 
+}
+void loop() {
+ // Reset the loop if no new card present on the sensor/reader .
+ if (!mfrc522.PICC_IsNewCardPresent ()) {
+  return;
+ }
+ // Select one of the cards.
+ if (!mfrc522.PICC_ReadCardSerial ()) {
+  return;
+ }
+ // Dump debug info about the card
+ MFRC522Debug:: PICC_DumpToSerial (mfrc522, Serial, & (mfrc522.uid));
+}

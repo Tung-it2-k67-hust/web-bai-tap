@@ -1,0 +1,482 @@
+ES, NLT 2024 1Chương 6: FreeRTOS và TouchGFX
+6.1 Giới thiệu CMSIS
+6.2 Hệ điều hành FreeRTOS và CMSIS -OS2
+6.3 TouchGFX framework
+
+ES, NLT 2024 2Giới thiệu ARM CMSIS v5
+❑STM32F4 = ARM Cortex -M4 + ARM peripherals + ST 
+(vendor) peripherals
+lARM Cortex -M4: CPU core thiết kế bởi ARM.
+lARM peripherals: thiết kế bởi ARM, đi cùng CPU core (system 
+timer, NVIC, Memory Protection Unit, FPU,...)
+lST peripherals: các thành phần do ST thiết kế.
+❑HAL: hardware abstraction layer . Ví dụ: thư viện HAL 
+của ST cho điều khiển ghép nối các ST peripherals
+lTương thích giữa các chip của ST.
+lCó thể sử dụng interface/API của CMSIS.
+❑CMSIS: HAL của ARM cho các chip ARM Cortex
+lTương thích giữa các chip sử dụng ARM Cortex.
+lPhạm vi ảnh hưởng lớn hơn HAL.
+
+ES, NLT 2024 3Mô hình lậptrình vớiARM Cortex
+❑CMSIS: vendor independent components provided by ARM.
+❑Peripheral HAL: provided by CPU vendor.
+❑Middleware: from 3rd party software vendors.
+https://arm -software.github.io/CMSIS_5/General/html/index.html
+
+ES, NLT 2024 4Mô hình lập trình với ARM Cortex
+❑CMSIS -CORE: cung cấp  môi trường run-time cơ bản 
+nhất, cho phép truy cập tới CPU và ngoại vi .
+❑CMSIS -Driver: generic driver cho các ngoại vi thông 
+dụng (SPI, I2C, CAN, Ethernet,...).
+❑CMSIS -DSP: tập các hàm xử lý tín hiệu được tối ưu cho 
+CPU  Cortex -M và Cortex -A.
+❑CMSIS -NN: tập hàm hỗ trợ neural network tối ưu cho 
+Cortex -M và Cortex -A.
+❑CMSIS -RTOS: cung cấp RTOS interfaces ở mức 
+generic, cho phép ghép nối với các hệ điều hành cụ thể.
+
+ES, NLT 2024 5CMSIS driver
+❑Có thể sử dụng thay cho HAL
+https://www.keil.com/pack/doc/CMSIS/Driver/html/index.html
+
+
+ES, NLT 2024 6
+Các hàm mặc định
+❑GetVersion ().
+❑GetCa pabilities ().
+❑Initialize ().
+❑SignalEvent ().
+❑PowerControl ()
+lARM_POWER_FULL.
+lARM_POWER_LOW.
+lARM_POWER_OFF.
+❑Uninitialize ().
+❑Control ().
+
+ES, NLT 2024 7VD driver cho SPI
+typedef struct _ARM_DRIVER_SPI {
+ARM_DRIVER_VERSION  (*GetVersion ) (void);
+ARM_SPI_CAPABILITIES  (*GetCapabilities ) (void);
+int32_t (*Initialize) ( ARM_SPI_SignalEvent_t  cb_event );
+int32_t (* Uninitialize ) (void);
+int32_t (* PowerControl ) (ARM_POWER_STATE  state);
+int32_t (*Send) ( const void *data, uint32_t num);
+int32_t (*Receive) ( void *data, uint32_t num);
+int32_t (*Transfer) ( const void *data_out , 
+void *data_in, uint32_t num);
+uint32_t (* GetDataCount ) (void);
+int32_t (*Control) (uint32_t control, uint32_t arg);
+ARM_SPI_STATUS  (*GetStatus ) (void);
+} const ARM_DRIVER_SPI ;
+ARM_DRIVER_SPI  Driver_SPI1; // access functions for SPI1 
+interface
+
+ES, NLT 2024 8CMSIS DSP lib
+❑Basic math functions
+❑Fast math functions
+❑Complex math functions
+❑Filtering functions
+❑Matrix functions
+❑Transform functions
+❑Motor control functions
+❑Statistical functions
+❑Support functions
+❑Interpolation functions
+❑Support Vector Machine functions (SVM)
+❑Bayes classifier functions
+❑Distance functions
+❑Quaternion functions
+
+ES, NLT 2024 9FreeRTOS
+❑Ưu điểm của CMSIS và HAL lib: 
+lCho phép giao tiếp với phần cứng/ngoại vi bằng các API hoặc 
+driver đã chuẩn hóa.
+lTương thích tốtgiữa cácdòng chip hoặc cácthiết kếmạch khác
+nhau.
+❑Vấnđề:
+lSử dụng main loop + interrupt  + DMA để tối ưu tài nguyên CPU.
+lNhưng vẫn khó tận dụng hết tài nguyên tính toán của CPU.
+➔cần OS để triển khai mô hình thực thi đa luồng.
+
+ES, NLT 2024 10FreeRTOS
+❑Real-time OS cho hệ nhúng kích thước nhỏ và vừa.
+❑Mã nguồn mở, phát triển bởi Richard Barry (2003).
+❑Maintain bởi Amazon Web Services (2017).
+❑Hỗ trợ nhiều dòng chip:
+l40+ architectures, 15+ toolchains.
+lSupported Devices - FreeRTOS
+
+
+ES, NLT 2024 11FreeRTOS
+❑Đặcđiểm :
+lNhỏ gọn và tin cậy. 
+lCộng đồng sử dụng lớn.
+lHỗ trợ cả phiên bản thương mại.
+lFreeRTOS trên STM32F4: 10 KB ROM
+❑Hỗ trợ đầy đủ các tính năng của hệ điều hành
+lQuản lý task: tạo task, lập lịch thực thi, quản lý độ ưu tiên task.
+lQuản lý bộ nhớ: cấp phát và thu hồi bộ nhớ.
+lHỗ trợ đồng bộ, truyền thông giữa các task: semaphore, queue,..
+
+ES, NLT 2024 12FreeRTOS task
+❑Task là luồn gthực thi nằm trong 1 hàm, trong đó có chứa 
+vòng lặp vô hạn. 
+❑Task có vùng stack và độ ưu tiên riêng.
+❑Có thể được tạo và xóa động.
+❑Vòng đời gồm 4 trạng thái
+
+
+ES, NLT 2024 13Các API chính củaFreeRTOS
+❑Tạotask
+lpvTaskCode : task routine
+lpcName : task name
+lusStackDepth : stack size(in words )
+lpvParameters : task param
+luxPriority : handle
+
+
+ES, NLT 2024 14Ví dụ : tạo task với API của FreeRTOS
+
+
+ES, NLT 2024 15Các API chính củaFreeRTOS
+❑Xóatask
+❑Xóatask khỏi hệthống , kểcảkhi nóđang chạy
+❑Tài nguyên được thu hồitrong system idletask
+
+
+ES, NLT 2024 16Các API chính củaFreeRTOS
+❑Các hàm điều khiển task
+lvTaskDelay
+lvTaskDelayUntil
+luxTaskPriorityGet
+lvTaskPrioritySet
+lvTaskSuspend
+lvTaskResume
+lxTaskResumeFromISR
+lxTaskAbortDelay
+
+ES, NLT 2024 17Các API chính củaFreeRTOS
+❑Các hàm hệthống
+ltaskYIELD
+ltaskENTER_CRITICAL
+ltaskEXIT_CRITICAL
+ltaskENTER_CRITICAL_FROM_ISR
+ltaskEXIT_CRITICAL_FROM_ISR
+ltaskDISABLE_INTERRUPTS
+ltaskENABLE_INTERRUPTS
+lvTaskStartScheduler
+lvTaskEndScheduler
+lvTaskSuspendAll
+lxTaskResumeAll
+lvTaskStepTick
+
+ES, NLT 2024 18Tích hợp CMSIS vớiFreeRTOS
+❑CMSIS cung cấpwrapper cho FreeRTOS
+❑Truy cậpAPI củaFreeRTOS qua CMSIS -RTOS 
+interface
+
+
+ES, NLT 2024 19Tích hợp CMSIS vớiFreeRTOS
+❑Vídụ
+losThreadId_t Task1Handle;
+losThreadId_t osThreadNew (osThreadFunc_t func,void 
+*argument, const osThreadAttr_t *attr)
+losStatus_t osThreadTerminate (osThreadId_t thread_id )
+losStatus_t osThreadYield (void)
+losStatus_t osThreadResume (osThreadId_t thread_id )
+losThreadState_t osThreadGetState (osThreadId_t thread_id )
+losStatus_t osThreadSuspend (osThreadId_t thread_id )
+
+ES, NLT 2024 20Ví dụ 1
+❑Xây dựng application với 2 task
+lTask 1: nháy đèn LED3 tần số 1 Hz
+lTask 2: gửi dữ liệu về PC qua ST -LINK virtual COM port
+
+ES, NLT 2024 21Ví dụ 1
+❑Tạo project mới cho STM32F429ZIT6
+lCấu hình PG13 và PG14 là Output .
+lCấu hình RCC và System clock để CPU chạy ở tần số 90 MHz . Chú ý 
+Input frequency = 8 MHz ở Clock configuration.
+lCấu hình USART1 ở chế độ Asynchronous 115200 bps .
+lTimebase  source trong  SYS: TIM6 ( vì Systick đã dùng cho FreeRTOS).
+❑Cấu hình FreeRTOS trong tab Middleware 
+Sử dụng CMSIS_V2 interface 
+Khai báo thêm task myTask, 
+đặt độ ưu tiên 2 task bằng 
+nhau
+
+ES, NLT 2024 22Ví dụ 1
+❑Lập trình thân hàm tương ứng của 2 task
+
+
+ES, NLT 2024 23Ví dụ 1:
+❑Chạy và quan sát hoạt động của mạch:
+lĐèn LED nháy với tần số 1 Hz.
+lDòng chữ “Hello from user task” được gửi liên tục về Hercules.
+❑2 task này chạy song song, giống như có 2 main loop 
+cùng chạy.
+l➔có thể tận dụng tài nguyên CPU tốt hơn để nhiều tác vụ có 
+thể thực hiện đồng thời.
+
+ES, NLT 2024 24Task scheduling và context switching
+❑Scheduling: lập lịch thực thi cho các task
+lPreemtive: task có độ ưu tiên cao hơn được phép ngắt task có 
+độ ưu tiên thấp hơn. Các task cùng độ ưu tiên được lập lịch 
+theo round robin (xem học phần Hệ điều hành).
+lNon preemtive: task đến trước được thực thi trước.
+Pre-emtive scheduling
+Non Pre -emtive scheduling
+
+ES, NLT 2024 25Task scheduling và context switching
+❑Context switching
+lCPU ngừng thực thi 1 task, chuyển sang thực thi task khác.
+lXảy ra khi có sự kiện phù hợp: Systick, osDelay() call, thread 
+yield, interrupt, semaphore block,...
+lChú ý: hàm HAL_Delay() là hàm polling, sẽ chạy liên tục với độ 
+ưu tiên của task.
+
+
+ES, NLT 2024 26Ví dụ 2: Lịch thực thi của task và độ ưu tiên
+❑Tạo project mới (hoặc cấu hình lại project 1)
+lBật RCC + cấu hình clock cho CPU chạy ở 90 MHz.
+lĐặt Timebase source trong SYS là TIM6.
+lEnable USART1, đặt PG13 và PG14 là GPIO_Output.
+lBật FreeRTOS trong Middleware and Software pack. 
+-Tạo 2 task myTask1 và myTask2.
+-Chú ý: độ ưu tiên của myTask1 là osPriorityNormal1 (cao hơn so với 
+myTask2).
+
+
+ES, NLT 2024 27Ví dụ 2: Lịch thực thi của task và độ ưu tiên
+❑Sinh code và lập trình thêm các hàm
+Chú ý Task1 routine dùng HAL_Delay()
+
+ES, NLT 2024 28Ví dụ 2: Lịch thực thi của task và độ ưu tiên
+❑Nạp code lên board và chạy. Quan sát kết quả trên 
+Hercules.
+lNội dung hiện trên Hercules toàn là ký tự 1, chứng tỏ Task 2 
+không được thực thi.
+lLý do: Task 1 độ ưu tiên cao hơn và lại dùng hàm HAL_Delay(), 
+nên sẽ chiếm 100% thời gian của CPU.
+❑Để task 2 có thể được lập lịch 
+thực thi.
+lGiữ nguyên độ ưu tiên của 
+Task 1, và dùng osDelay() thay 
+cho HAL_Delay().
+lHoặc giữ nguyên code của 
+Task 1, đổi độ ưu tiên của Task 
+1 xuống nhỏ hơn hoặc bằng 
+Task 2.
+➔Chú ý: task loop luôn phải có osDelay()
+
+ES, NLT 2024 29Ví dụ 3: Tạo/xóa task
+❑Lập trình để các Task hoạt động như sau.
+lTask 1: lần lượt gửi các ký tự ‘a’, ‘b’,... về PC qua UART với chu 
+kỳ 1000 ms một ký tự.
+lTask 2: nhận sự kiện bấm nút PA0, nếu nút được bấm thì Task 
+1 chuyển sang gửi chuỗi ký tự ‘A’, ‘B’,... 
+lChú ý: thay đổi cần được thực hiện ngay lập tức mà không cần 
+chờ hết chu kỳ 1000 ms của Task 1.
+
+ES, NLT 2024 30Ví dụ 3: Tạo/xóa task
+❑Kế thừa project trên, thêm cấu 
+hình chân PA0 là GPIO_Input.
+❑Biến global task1Count: giá trị 
+đếm.
+❑Task 1: nhận tham số khi khởi 
+tạo task.
+❑Task 2: phát hiện sự kiện nút 
+bấm, xóa và tạo lại task 1 khi 
+có nút bấm.
+
+
+ES, NLT 2024 31RTOS kernel primitives
+❑Queues
+❑Queue Sets
+❑Stream Buffers
+❑Message Buffers
+❑Semaphore / Mutexes
+
+ES, NLT 2024 32Truyền thông giữa các task
+❑IPC: inter -process communication, cho phép truyền dữ 
+liệu giữa các tiến trình.
+lCó nhiều phương án: Queue, Queue sets, Buffer, Semaphore...
+❑Queue: truyền sốnguyên/con trỏgiữa cáctask
+
+
+ES, NLT 2024 33Các API liên quan
+❑constosMessageQueueAttr_t attr= { .name= "Queue1" };
+❑osMessageQueueId_t osMessageQueueNew (uint32_t msg_cnt,
+uint32_t msg_size ,
+const osMessageQueueAttr_t *attr); 
+❑osStatus_t osMessageQueueDelete (osMessageQueueId_t queue_id );
+❑osStatus_t osMessageQueuePut (osMessageQueueId_t queue_id ,
+const void * msg_ptr,
+uint8_t msg_prio ,
+uint32_t timeout);
+❑osStatus_t osMessageQueueGet (osMessageQueueId_t queue_id ,
+const void * msg_ptr,
+uint8_t * msg_prio ,
+uint32_t timeout);
+❑uint32_t osMessageQ ueueGetCount (osMessageQueueId_t queue_id );
+
+ES, NLT 2024 34Ví dụ 4
+❑Xây dựng application với 2 task
+lTask 1: nháy đèn LED3 tần số 1 Hz
+lTask 2: gửi dữ liệu về PC qua ST -LINK virtual COM port
+❑Mở rộng:
+lTạo task riêng liên tục polling trạng thái nút USER_BUTTON.
+lNếu nút được bấm thì gửi dữ liệu về PC.
+lViệc gửi dữ liệu về PC do task 2 phụ trách.
+❑Sử dụng message queue gửi dữ liệu giữa các task
+
+ES, NLT 2024 35Ví dụ 4
+❑Ví dụ 1 (đã làm): Xây dựng application với 2 task
+lTask 1: nháy đèn LED3 tần số 1 Hz
+lTask 2: gửi dữ liệu về PC qua ST -LINK virtual COM port
+❑Mở rộng:
+lTạo task riêng Task 3 liên tục polling trạng thái nút 
+USER_BUTTON.
+lNếu nút được bấm thì gửi dữ liệu về PC.
+lViệc gửi dữ liệu về PC do task 2 phụ trách.
+❑Tạo thêm message queue gửi dữ liệu giữa các task.
+
+
+ES, NLT 2024 36
+
+
+ES, NLT 2024 37Embedded graphics với TouchGFX
+❑Kếthợpkhảnăng tính toán củaCPU vàtính đa nhiệm
+củaOS →cóthểxây dựng cáchệthống phức tạphơn, 
+hỗtrợgiao diện đồhọa.
+❑TouchGFX làframework do ST cung cấp, cho phép xây 
+dựng giao diện đồhọatrên cáchệthống nhúng dựatrên 
+STM32.
+❑Tích hợpchặt chẽvớibộcông cụcủaST.
+lTạoproject , cấuhình giao diện, sinh mã, chạy mô phỏng trên 
+TouchGFX Designer .
+lPhát triển phần mềm trên STM32CubeIDE.
+❑Phiên bản mới nhất: 4.2 5.0
+
+ES, NLT 2024 38Embedded graphics với TouchGFX
+❑Đặc điểm embedded graphics
+lGiao diện đồ họa trên các hệ nhúng ít tài nguyên, không có GPU.
+lĐộ sâu màu thấp: grayscale, RGB 8 bit hoặc RGB 16 bit.
+lĐộ phân giải màn hình nhỏ, kích thước RAM nhỏ.
+❑TouchGFX: 
+lPixel format tiêu chuẩn RGB565.
+lSingle hoặc double frame buffer.
+lSử dụng FreeRTOS để quản lý task.
+lCác bước phát triển ứng dụng.
+Chất lượng hình ảnh theo pixel formatĐược cấu hình 
+sẵn cho các 
+development 
+board
+
+ES, NLT 2024 39Embedded graphics với TouchGFX
+❑Main loop 
+❑Refresh rate
+lTheo thông số của màn hình 
+(thường ~60 Hz).
+lSự kiện tick() trên UI.
+lTính toán chậm sẽ làm giảm 
+framerate thực. 
+
+
+ES, NLT 2024 40Embedded graphics với TouchGFX
+❑Các UI components/widgets: tham khảo UI Components 
+| TouchGFX  Documentation
+
+
+ES, NLT 2024 41Ví dụ: Tạo project với TouchGFX Designer
+❑Tạo project cho STM32F429I -DISCO
+
+
+ES, NLT 2024 42Tạoproject vớiTouchGFX Designer
+❑Tạogiao diện, interaction
+❑Generate code , chạy thửtrên board
+
+
+ES, NLT 2024 43Cấu trúc project
+
+
+ES, NLT 2024 44Bài tập
+❑Hãy tìm hiểu các đoạn code khởi tạo trong hàm main
+
+ES, NLT 2024 45Animation vớiTouchGFX
+❑Timebased update (giống game loop)
+❑Vd:
+void handleTickEvent ()
+{
+    Screen1ViewBase:: handleTickEvent ();     // Call superclass eventhandler
+    tickCounter  += 1;
+    if (tickCounter  == 600)
+    {
+        myWidget.startFadeAnimation (0, 20); // Fade to 0 = invisible in 20 frames
+    }
+}
+void handleTickEvent ()
+{
+    Screen1ViewBase:: handleTickEvent ();     // Call superclass eventhandler
+    tickCounter  += 1;
+    if (tickCounter  == 10)
+    {
+        box1.setColor(Color:: getColorFromRGB (0xFF, 0x00, 0x00)); // Set color to red
+        box1.invalidate();                                       // Request redraw
+    }
+}
+
+ES, NLT 2024 46Backend communication
+❑Giao tiếpgiữa cácđốitượng TouchGFX vớihardware .
+❑2 phương án
+lPolling trựctiếptừhàm tickcủamodel , hoặc tickhandler của
+view.
+lTạoriêng 1 task giao tiếpvớiphần cứng , đẩydữliệusang 
+TouchGFX qua queue củaFreeRTOS .
+
+ES, NLT 2024 47Bài tập
+❑Thiết kế giao diện với 2 
+widget như hình.
+❑Lập trình thực hiện 
+lKhi bấm nút mềm trên giao 
+diện thì đèn LED bật/tắt.
+lKhi bấm nút cứng PA0 (nút 
+xanh) thì hình tròn đỏ di 
+chuyển.
+
+
+ES, NLT 2024 48Bài tập
+❑Tạo project mới trong TouchGFX Designer (chọn STM32F429I -
+DISCO Rev E).
+❑Project có 1 screen với 2 widget buttonWithLabel1 và circle1.
+
+
+ES, NLT 2024 49Bài tập
+❑Tạo các Interactions (sự kiện).
+❑Sinh code (bấm F4).
+
+
+ES, NLT 2024 50Bài tập
+❑Cập nhật hàm MX_GPIO_Init() trong hàm main để khởi tạo chân 
+PA0 là GPIO_Input, và PG13, PG14 là GPIO_Output (tham khảo 
+code các tuần trước).
+
+
+ES, NLT 2024 51Bài tập
+❑Lập trình hàm của default task để bắt sự kiện bấm nút 
+PA0 và gửi dữ liệu vào queue khi nút được bấm.
+
+
+ES, NLT 2024 52Bài tập
+❑Thêm biến tickCount vào khai báo lớp Screen1View
+
+
+ES, NLT 2024 53Bài tập
+❑Xử lý các hàm buttonClicked() và tickEvent() trong lớp 
+Screen1View
+
+
+ES, NLT 2024 54Bài tập
+❑Dịch và chạy trên kit, quan sát kết quả.
+❑Giải thích hoạt động của chương trình.

@@ -1,0 +1,231 @@
+ES, NLT 2024 1Chương 5: Ghép nối với thế giới thực
+5.1 Giới thiệu
+5.2 ADC/DAC
+5.3 Ghép nối với ADC
+5.4 Ghép nối thiết bị công suất cao
+5.5 Vào ra hiệu quả với ngắt và với DMA
+
+ES, NLT 2024 2Giới thiệu
+❑Hệnhúng làmộtthành phần quan trọng củahệthống đo 
+lường , điều khiển số
+lĐầu vào: cácthông tin vềđốitượng (nhiệt độ, độẩm, ápsuất, 
+độpH, độmặn,…) tùythuộc bàitoán.
+lĐầu ra: cơ cấuchấp hành tácđộng đếnđốitượng .
+©Jonathan Valvano and Ramesh Yerraballi
+
+ES, NLT 2024 3Giới thiệu
+❑Vídụ: máy ấptrứng tựđộng
+❑Cáctínhnăng
+lĐo nhiệt độ, độ ẩm
+lBật/tắt đèn sưởi, quạt, phun 
+sương
+lTự động duy trì nhiệt độ, độ 
+ẩm
+lTựđảotrứng
+❑Nguyên tắc làm việc?
+
+
+ES, NLT 2024 4Cảm biến
+❑Làthiết bịphát hiện sựthay đổicủađạilượng
+vậtlý, rồigửithay đổiđóvềmáy tínhdưới dạng
+tínhiệu đọcđược
+❑Thiết bịbiến đổiđạilượng vậtlýcầnđo thành tín
+hiệu điện, cho phép máy tínhđo lường đạilượng
+đó
+
+
+ES, NLT 2024 5Cơ cấu chấp hành
+❑Là thiết bị nhận lệnh điều khiển và năng lượng đầu vào 
+để biến thành chuyển động phù hợp của một hệ thống 
+điện-cơ.
+❑Mở rộng: là các thiết bị nhận điều khiển từ hệ trung tâm 
+để tác động đến môi trường vật lý.
+❑Thuờng hoạt động với công suất lớn.
+❑Ví dụ:
+lĐộng cơ
+lVan 
+l…
+
+ES, NLT 2024 6ADC/DAC
+❑ADC: Analog to Digital Converter
+lLà thiết bị chuyển đổi đổitín hiệu tương tự (điện áp) thành chuỗi 
+giá trị số tương ứng theo thời gian (tín hiệu số).
+❑DAC:
+lThiết bị chuyển đổi đổi tín hiệu số thành tín hiệu tương tự (điện 
+áp).
+𝑈𝑡
+𝑋k
+
+
+ES, NLT 2024 7ADC/DAC
+❑Công thức chuyển đổi 
+𝑈=𝑈𝑟𝑒𝑓∗𝑥𝑛−1𝑥𝑛−2…𝑥1𝑥0
+2𝑛
+Uref: điện áp tham chiếu, là hằng số của mạch ADC/DAC
+❑ADC: có 𝑈𝑖𝑛, cần tìm X tương ứng.
+❑DAC: có X, cần tạo ra điện áp 𝑈𝑜𝑢𝑡tương ứng.
+
+ES, NLT 2024 8ADC /DAC
+❑R-2R ladder DAC
+Find Vout  value?
+
+ES, NLT 2024 9ADC /DAC
+❑Flash ADC
+
+
+ES, NLT 2024 10ADC /DAC
+❑ADC xấpxỉliên tiếp
+
+
+ES, NLT 2024 11ADC /DAC
+❑ADC tíchphân 2 sườn dốc
+VA=-Vref×t1/t2
+
+ES, NLT 2024 12Ghép nốiADC vớihệvi xửlý
+❑Sơ đồkhối ghép nốiADC
+Signal
+condition
+-ingSample
+and HoldADCSen
+-sorCPU
+/MCUVref
+
+ES, NLT 2024 13Ghép nối thiết bị công suất cao
+❑Nhiễu nguồn từ tải có thể làm MCU treo
+❑Khi có sự cố điện áp cao từ tải có thể “xông” sang mạch 
+điều khiển →nguy hiểm
+
+
+ES, NLT 2024 14Ghép nối thiết bị công suất cao
+❑Cách ly: relay + 
+optocoupler
+lRelay : đóng cắtmạch
+điện ápcao từmạch
+điều khiển điện áp
+thấp
+lOptocoupler : cách ly 
+quang chống nhiễu
+cho mạch điều khiển . 
+Cóthểdùng cảinput
+vàoutput
+
+
+ES, NLT 2024 15Lập trình ghép nối ADC
+
+
+ES, NLT 2024 16Bài tập: Ghép nối Groove joystick
+❑2 chân X, Y nối với đầu ra biến trở
+❑Vị trí joystick tỷ lệ với điện áp tại X và Y
+lDùng 2 chân ghép nối ADC
+
+
+ES, NLT 2024 17Bài tập: Ghép nối Groove joystick
+❑Lắp mạch theo sơ đồ
+Joystick STM32
+VCC 3V
+GND GND
+X PC3 (ADC1 IN13)
+Y PA5 (ADC2 IN5)
+
+ES, NLT 2024 18Bài tập: Ghép nối Groove joystick
+❑Tạo project và cấu hình IOC
+lSystem clock 180 MHz
+lUSART1 để kết nối PC
+lPC3: ADC IN13
+lPA5: ADC IN5
+
+
+ES, NLT 2024 19Bài tập: Ghép nối Groove joystick
+❑Lập trình đọc giá trị từ joystick
+❑Hoàn thiện đoạn code sau trong hàm main() để gửi dữ 
+liệu về PC.
+
+
+ES, NLT 2024 20Bài tập: Ghép nối Groove joystick
+❑Kết nối thêm màn hình OLED1106 vào CN2
+❑Lập trình để dùng joystick điều khiển một quả bóng hình 
+tròn chạy trên màn hình theo 2 trục của joystick.
+
+ES, NLT 2024 21Vào ra với ngắt và với DMA
+❑Ở bài tập trên: vào ra bằng polling, 
+lCác hàm HAL_ADC_Start(), HAL_ADC_PollForConversion() 
+đều là blocking.
+lTốn tài nguyên của CPU, không hiệu quả khi CPU nhanh.
+❑Vào ra hiệu quả hơn: sử dụng ngắt hoặc DMA.
+
+
+ES, NLT 2024 22Vào ra bằng ngắt
+❑Cần cho phép ngắt của ADC kích hoạt sau mỗi lần chuyển 
+đổi →có thể implement hàm callback tự động gọi.
+❑Khởi tạo ADC conversion bằng hàm HAL_ADC_Start_IT().
+❑Không cần chờ ADC thực hiện conversion.
+❑Khi ADC thực hiện conversion xong, ngắt và hàm callback 
+sẽ được gọi. Thường chỉ cần implement logic trong hàm 
+callback.
+lCần tạo buffer chứa dữ liệu, và logic xử lý dữ liệu.
+
+ES, NLT 2024 23Vào ra bằng ngắt
+❑VD: sử dụng ADC1 ở chế độ interrupt
+lBật interrupt tab NVIC của ADC1 settings.
+lKhai báo biến adc1_buf và adc1_count trong main.c
+lGọi hàm HAL_ADC_Start_IT() trước main loop.
+
+
+ES, NLT 2024 24Vào ra bằng ngắt
+❑VD: sử dụng ADC1 ở chế độ interrupt
+lBật interrupt tab NVIC của ADC1 settings.
+lKhai báo biến adc1_buf và adc1_count trong main.c
+lGọi hàm HAL_ADC_Start_IT() trước main loop.
+lKhai báo hàm callback HAL_ADC_ConvCp ltCallback()
+lXử lý dữ liệu trong main loop (tính trung bình 1000 ADC reading 
+rồi gửi về PC).
+
+
+ES, NLT 2024 25Vào ra bằng ngắt
+❑Ưu điểm: không mất thời gian chờ, không cần gọi hàm 
+blocking.
+❑Nhược điểm: 
+lMỗi lần đọc giá trị tương ứng 1 lần gọi ngắt.
+lCPU cần gọi hàm HAL_ADC_GetValue() cho mỗi giá trị.
+l➔chi phí xử lý ngắt cao khi lượng dữ liệu vào ra lớn
+❑Cần có cơ chế vào ra tốt hơn khi truyền nhận dữ liệu 
+khối lượng lớn.
+❑➔Vào ra bằng DMA
+
+ES, NLT 2024 26Vào ra bằng DMA
+❑Dữ liệu được truyền trực tiếp giữa ngoại vi và bộ nhớ, 
+không qua CPU.
+❑Điều khiển bởi DMA Controller (DMAC).
+lSTM32F429 có 2 DMAC
+❑Có ngắt khi truyền/nhận xong block dữ liệu.
+❑Hỗ trợ double buffer (ping pong).
+ShawnHymel , Maker.io
+
+ES, NLT 2024 27Vào ra bằng DMA
+❑VD: lập trình vào ra bằng DMA cho ADC1
+lCấu hình Continuos Conversion Mode, DMA Continuous Requests
+lCấu hình DMA Settings
+-Mode Circular: ring buffer, quay vòng.
+-Fifo, Threshold Half Full: gọi ngắt/call back khi buffer đầy một nửa 
+dung lượng (+ đầy hoàn toàn).
+
+
+ES, NLT 2024 28Vào ra bằng DMA
+❑Gọi hàm HAL_ADC_Start_DMA()
+lGọi HAL_ADC_Stop_DMA() để ngừng
+❑Implement 2 hàm callback.
+lĐặt breakpoint ở 2 hàm và chạy debug.
+
+
+ES, NLT 2024 29Bài tập
+❑Với ứng dụng ghép nối joystick, chế độ nào là phù hợp:
+lPolling
+lNgắt 
+lDMA?
+❑Giải thích lý do.
+
+ES, NLT 2024 30Bài tập
+❑Lập trình ghép nối với joystick sử dụng ADC ở chế độ 
+vào ra bằng ngắt.
+❑Đọc giá trị từ joystick và gửi về PC qua USART1 với tần 
+số 20 reading/second .
